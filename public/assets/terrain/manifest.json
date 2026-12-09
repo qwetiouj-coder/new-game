@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "tileSize": 16,
   "approved": "2026-12-09",
   "status": "visual-approved; in-game seam QA pending",
@@ -53,6 +53,112 @@
       "columns": 1,
       "rows": 1,
       "frameCount": 1
+    },
+    {
+      "id": "plot_dry",
+      "file": "plot_dry.png",
+      "width": 48,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "frameCount": 9,
+      "tiles": [
+        [
+          "outer_nw",
+          "edge_n",
+          "outer_ne"
+        ],
+        [
+          "edge_w",
+          "center",
+          "edge_e"
+        ],
+        [
+          "outer_sw",
+          "edge_s",
+          "outer_se"
+        ]
+      ],
+      "layer": "overlay",
+      "state": "dry",
+      "transparent": true,
+      "source": "1000019301.webp",
+      "notes": "Same atlas coordinates for both states; visually approved; seam and mixed moisture testing pending."
+    },
+    {
+      "id": "plot_watered",
+      "file": "plot_watered.png",
+      "width": 48,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "frameCount": 9,
+      "tiles": [
+        [
+          "outer_nw",
+          "edge_n",
+          "outer_ne"
+        ],
+        [
+          "edge_w",
+          "center",
+          "edge_e"
+        ],
+        [
+          "outer_sw",
+          "edge_s",
+          "outer_se"
+        ]
+      ],
+      "layer": "overlay",
+      "state": "watered",
+      "transparent": true,
+      "source": "1000019303.webp",
+      "notes": "Same atlas coordinates for both states; visually approved; seam and mixed moisture testing pending."
+    },
+    {
+      "id": "gravel_autotile",
+      "file": "gravel_autotile.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 4,
+      "rows": 4,
+      "frameCount": 16,
+      "tiles": [
+        [
+          "outer_nw",
+          "edge_n_1",
+          "edge_n_2",
+          "outer_ne"
+        ],
+        [
+          "edge_w_1",
+          "inner_nw",
+          "inner_ne",
+          "edge_e_1"
+        ],
+        [
+          "edge_w_2",
+          "inner_sw",
+          "inner_se",
+          "edge_e_2"
+        ],
+        [
+          "outer_sw",
+          "edge_s_1",
+          "edge_s_2",
+          "outer_se"
+        ]
+      ],
+      "layer": "terrain",
+      "source": "1000019299.webp",
+      "notes": "Visual mapping: corners refer to path shape; inner tiles contain grass at corresponding corner. No dedicated plain center in supplied 4x4 atlas; needs separate center for large areas. Seam QA pending."
     }
   ]
 }
