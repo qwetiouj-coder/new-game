@@ -8,7 +8,7 @@
 | [Game Design Document](docs/GAME_DESIGN.md) | Концепция, игровые механики, экономика и развитие |
 | [Art Bible](docs/ART_BIBLE.md) | Перспектива, размеры и стандарты ассетов |
 | [Visual Style Guide](docs/VISUAL_STYLE_GUIDE.md) | Подробная визуальная спецификация 32×32 |
-| [Палитра JSON](docs/palette.json) / [GPL](docs/palette.gpl) | 48 цветов, импорт в редакторы |
+| [Палитра JSON](docs/palette.json) / [GPL](docs/palette.gpl) | 128 цветов, импорт в редакторы |
 | [Technical Design](docs/TECHNICAL_DESIGN.md) | Архитектура, данные, алгоритмы, тестирование |
 | [Roadmap](docs/ROADMAP.md) | Этапы, приоритеты, критерии приёмки |
 | [Changelog](CHANGELOG.md) | История изменений |
