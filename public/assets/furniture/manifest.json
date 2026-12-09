@@ -1,6 +1,6 @@
 {
   "tileSize": 32,
-  "status": "prepared; existing interior placed, new furniture available in editor",
+  "status": "active; starting tavern furnished",
   "assets": [
     {
       "id": "window",
@@ -419,5 +419,5 @@
       ]
     }
   ],
-  "note": "Sprite dimensions and collision footprints are independent. User supplied new art; alpha-cleaned and resized without forced project palette. Collisions remain provisional."
+  "note": "Sprite dimensions and collision footprints are independent. Palette is reference only. Collisions remain provisional."
 }

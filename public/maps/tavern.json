@@ -4357,7 +4357,7 @@
   },
   "interior": {
     "version": 1,
-    "sourceRevision": "c3fa22754d050b3793367caf30149e8867f62e4c",
+    "sourceRevision": "open-garden-innkeeper-v1",
     "coordinateSystem": "x/y = zero-based top-left tile of footprint; sprite bottom-aligned; windows on wall layer",
     "furniture": [
       {
@@ -4825,359 +4825,7 @@
         "layer": "furniture"
       },
       {
-        "uid": "f42",
-        "assetId": "fence_01",
-        "x": 12,
-        "y": 15,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f43",
-        "assetId": "fence_01",
-        "x": 12,
-        "y": 19,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f44",
-        "assetId": "fence_01",
-        "x": 13,
-        "y": 15,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f45",
-        "assetId": "fence_01",
-        "x": 13,
-        "y": 19,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f46",
-        "assetId": "fence_01",
-        "x": 14,
-        "y": 15,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f47",
-        "assetId": "fence_01",
-        "x": 14,
-        "y": 19,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f48",
-        "assetId": "fence_01",
-        "x": 15,
-        "y": 15,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f49",
-        "assetId": "fence_01",
-        "x": 15,
-        "y": 19,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f50",
-        "assetId": "gate_01",
-        "x": 16,
-        "y": 15,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          1,
-          12,
-          5,
-          12
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f51",
-        "assetId": "fence_01",
-        "x": 16,
-        "y": 19,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f52",
-        "assetId": "fence_05",
-        "x": 11,
-        "y": 16,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f53",
-        "assetId": "fence_05",
-        "x": 17,
-        "y": 16,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f54",
-        "assetId": "fence_05",
-        "x": 11,
-        "y": 17,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f55",
-        "assetId": "fence_05",
-        "x": 17,
-        "y": 17,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f56",
-        "assetId": "fence_05",
-        "x": 11,
-        "y": 18,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f57",
-        "assetId": "fence_05",
-        "x": 17,
-        "y": 18,
-        "direction": null,
-        "footprint": [
-          1,
-          1
-        ],
-        "anchorPx": [
-          16,
-          32
-        ],
-        "collisionRect": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "layer": "furniture"
-      },
-      {
-        "uid": "f58",
+        "uid": "f200",
         "assetId": "fence_08",
         "x": 11,
         "y": 15,
@@ -5191,15 +4839,103 @@
           32
         ],
         "collisionRect": [
-          3,
-          7,
-          26,
-          24
+          0,
+          0,
+          32,
+          32
         ],
         "layer": "furniture"
       },
       {
-        "uid": "f59",
+        "uid": "f201",
+        "assetId": "fence_01",
+        "x": 12,
+        "y": 15,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f202",
+        "assetId": "fence_01",
+        "x": 13,
+        "y": 15,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f203",
+        "assetId": "fence_01",
+        "x": 15,
+        "y": 15,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f204",
+        "assetId": "fence_01",
+        "x": 16,
+        "y": 15,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f205",
         "assetId": "fence_09",
         "x": 17,
         "y": 15,
@@ -5213,15 +4949,147 @@
           32
         ],
         "collisionRect": [
-          3,
-          7,
-          26,
-          24
+          0,
+          0,
+          32,
+          32
         ],
         "layer": "furniture"
       },
       {
-        "uid": "f60",
+        "uid": "f206",
+        "assetId": "fence_04",
+        "x": 11,
+        "y": 16,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          10,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f207",
+        "assetId": "fence_05",
+        "x": 17,
+        "y": 16,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          14,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f208",
+        "assetId": "fence_04",
+        "x": 11,
+        "y": 17,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          10,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f209",
+        "assetId": "fence_05",
+        "x": 17,
+        "y": 17,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          14,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f210",
+        "assetId": "fence_04",
+        "x": 11,
+        "y": 18,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          10,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f211",
+        "assetId": "fence_05",
+        "x": 17,
+        "y": 18,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          14,
+          0,
+          8,
+          32
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f212",
         "assetId": "fence_10",
         "x": 11,
         "y": 19,
@@ -5235,15 +5103,125 @@
           32
         ],
         "collisionRect": [
-          3,
-          7,
-          26,
-          24
+          0,
+          0,
+          32,
+          32
         ],
         "layer": "furniture"
       },
       {
-        "uid": "f61",
+        "uid": "f213",
+        "assetId": "fence_07",
+        "x": 12,
+        "y": 19,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f214",
+        "assetId": "fence_07",
+        "x": 13,
+        "y": 19,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f215",
+        "assetId": "fence_07",
+        "x": 14,
+        "y": 19,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f216",
+        "assetId": "fence_07",
+        "x": 15,
+        "y": 19,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f217",
+        "assetId": "fence_07",
+        "x": 16,
+        "y": 19,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          32
+        ],
+        "collisionRect": [
+          0,
+          12,
+          32,
+          12
+        ],
+        "layer": "furniture"
+      },
+      {
+        "uid": "f218",
         "assetId": "fence_11",
         "x": 17,
         "y": 19,
@@ -5257,10 +5235,10 @@
           32
         ],
         "collisionRect": [
-          3,
-          7,
-          26,
-          24
+          0,
+          0,
+          32,
+          32
         ],
         "layer": "furniture"
       }
@@ -5562,9 +5540,9 @@
         "outdoor": true
       },
       {
-        "id": "fence_00",
-        "name": "Начало →",
-        "file": "public/assets/terrain/fence_00.png",
+        "id": "fence_08",
+        "name": "Угол ↘",
+        "file": "public/assets/terrain/fence/top_left.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5573,9 +5551,9 @@
         ],
         "collider": [
           0,
-          12,
+          0,
           32,
-          10
+          32
         ],
         "wall": false,
         "outdoor": true,
@@ -5583,8 +5561,8 @@
       },
       {
         "id": "fence_01",
-        "name": "Горизонтальный",
-        "file": "public/assets/terrain/fence_01.png",
+        "name": "Верхняя секция",
+        "file": "public/assets/terrain/fence/top.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5595,46 +5573,6 @@
           0,
           12,
           32,
-          10
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_02",
-        "name": "← Конец",
-        "file": "public/assets/terrain/fence_02.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_03",
-        "name": "Столб",
-        "file": "public/assets/terrain/fence_03.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          11,
-          11,
-          10,
           12
         ],
         "wall": false,
@@ -5642,9 +5580,9 @@
         "group": "fence"
       },
       {
-        "id": "fence_04",
-        "name": "Вертик. начало",
-        "file": "public/assets/terrain/fence_04.png",
+        "id": "fence_09",
+        "name": "Угол ↙",
+        "file": "public/assets/terrain/fence/top_right.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5652,7 +5590,27 @@
           1
         ],
         "collider": [
-          12,
+          0,
+          0,
+          32,
+          32
+        ],
+        "wall": false,
+        "outdoor": true,
+        "group": "fence"
+      },
+      {
+        "id": "fence_04",
+        "name": "Левая секция",
+        "file": "public/assets/terrain/fence/left.png",
+        "w": 32,
+        "h": 32,
+        "footprint": [
+          1,
+          1
+        ],
+        "collider": [
+          10,
           0,
           8,
           32
@@ -5663,8 +5621,8 @@
       },
       {
         "id": "fence_05",
-        "name": "Вертик. середина",
-        "file": "public/assets/terrain/fence_05.png",
+        "name": "Правая секция",
+        "file": "public/assets/terrain/fence/right.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5672,90 +5630,10 @@
           1
         ],
         "collider": [
-          12,
+          14,
           0,
           8,
           32
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_06",
-        "name": "Вертик. конец",
-        "file": "public/assets/terrain/fence_06.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          12,
-          0,
-          8,
-          32
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_07",
-        "name": "Секция",
-        "file": "public/assets/terrain/fence_07.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          0,
-          12,
-          32,
-          10
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_08",
-        "name": "Угол ↘",
-        "file": "public/assets/terrain/fence_08.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_09",
-        "name": "Угол ↙",
-        "file": "public/assets/terrain/fence_09.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
         ],
         "wall": false,
         "outdoor": true,
@@ -5764,7 +5642,7 @@
       {
         "id": "fence_10",
         "name": "Угол ↗",
-        "file": "public/assets/terrain/fence_10.png",
+        "file": "public/assets/terrain/fence/bottom_left.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5772,10 +5650,30 @@
           1
         ],
         "collider": [
-          3,
-          7,
-          26,
-          24
+          0,
+          0,
+          32,
+          32
+        ],
+        "wall": false,
+        "outdoor": true,
+        "group": "fence"
+      },
+      {
+        "id": "fence_07",
+        "name": "Нижняя секция",
+        "file": "public/assets/terrain/fence/bottom.png",
+        "w": 32,
+        "h": 32,
+        "footprint": [
+          1,
+          1
+        ],
+        "collider": [
+          0,
+          12,
+          32,
+          12
         ],
         "wall": false,
         "outdoor": true,
@@ -5784,107 +5682,7 @@
       {
         "id": "fence_11",
         "name": "Угол ↖",
-        "file": "public/assets/terrain/fence_11.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_12",
-        "name": "Т вверх",
-        "file": "public/assets/terrain/fence_12.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_13",
-        "name": "Т вниз",
-        "file": "public/assets/terrain/fence_13.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_14",
-        "name": "Т вправо (эскиз)",
-        "file": "public/assets/terrain/fence_14.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "fence_15",
-        "name": "Т влево (эскиз)",
-        "file": "public/assets/terrain/fence_15.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          3,
-          7,
-          26,
-          24
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "fence"
-      },
-      {
-        "id": "gate_00",
-        "name": "Калитка A закрыта",
-        "file": "public/assets/terrain/gate_00.png",
+        "file": "public/assets/terrain/fence/bottom_right.png",
         "w": 32,
         "h": 32,
         "footprint": [
@@ -5893,73 +5691,13 @@
         ],
         "collider": [
           0,
-          12,
-          32,
-          12
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "gate"
-      },
-      {
-        "id": "gate_01",
-        "name": "Калитка A открыта",
-        "file": "public/assets/terrain/gate_01.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          1,
-          12,
-          5,
-          12
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "gate"
-      },
-      {
-        "id": "gate_02",
-        "name": "Калитка B закрыта",
-        "file": "public/assets/terrain/gate_02.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
           0,
-          12,
           32,
-          12
+          32
         ],
         "wall": false,
         "outdoor": true,
-        "group": "gate"
-      },
-      {
-        "id": "gate_03",
-        "name": "Калитка B открыта",
-        "file": "public/assets/terrain/gate_03.png",
-        "w": 32,
-        "h": 32,
-        "footprint": [
-          1,
-          1
-        ],
-        "collider": [
-          1,
-          12,
-          5,
-          12
-        ],
-        "wall": false,
-        "outdoor": true,
-        "group": "gate"
+        "group": "fence"
       }
     ]
   },
@@ -6050,68 +5788,6 @@
         "watered": false,
         "crop": null
       }
-    ]
-  },
-  "fenceSpriteFit": {
-    "fence_01": [
-      4,
-      0,
-      25,
-      32,
-      0,
-      0,
-      32,
-      32
-    ],
-    "fence_05": [
-      0,
-      2,
-      32,
-      27,
-      0,
-      0,
-      32,
-      32
-    ],
-    "fence_08": [
-      5,
-      0,
-      21,
-      28,
-      12,
-      0,
-      20,
-      32
-    ],
-    "fence_09": [
-      6,
-      0,
-      21,
-      28,
-      0,
-      0,
-      20,
-      32
-    ],
-    "fence_10": [
-      6,
-      4,
-      20,
-      28,
-      12,
-      0,
-      20,
-      32
-    ],
-    "fence_11": [
-      6,
-      3,
-      20,
-      29,
-      0,
-      0,
-      20,
-      32
     ]
   }
 }

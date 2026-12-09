@@ -1,0 +1,27 @@
+{
+  "id": "innkeeper",
+  "file": "walk.png",
+  "width": 128,
+  "height": 192,
+  "frameWidth": 32,
+  "frameHeight": 48,
+  "columns": 4,
+  "rows": 4,
+  "directions": [
+    "down",
+    "left",
+    "right",
+    "up"
+  ],
+  "fps": 8,
+  "idleFrame": 0,
+  "drawOffsetPx": [
+    -16,
+    -44
+  ],
+  "footprintHalfSizePx": [
+    8,
+    6
+  ],
+  "notes": "Approved innkeeper sprite sheet, 16 walk/idle frames."
+}
