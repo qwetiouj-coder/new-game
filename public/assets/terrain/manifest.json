@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "tileSize": 16,
   "approved": "2026-12-09",
   "status": "visual-approved; in-game seam QA pending",
@@ -159,6 +159,52 @@
       "layer": "terrain",
       "source": "1000019299.webp",
       "notes": "Visual mapping: corners refer to path shape; inner tiles contain grass at corresponding corner. No dedicated plain center in supplied 4x4 atlas; needs separate center for large areas. Seam QA pending."
+    },
+    {
+      "id": "wood_floor",
+      "file": "wood_floor.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1,
+      "layer": "ground",
+      "source": "1000019308.webp",
+      "notes": "User-approved; indexed PNG, 16 colors; seamless repeat QA pending."
+    },
+    {
+      "id": "wall_plaster_wood",
+      "file": "wall_plaster_wood.png",
+      "width": 48,
+      "height": 48,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 3,
+      "rows": 3,
+      "frameCount": 9,
+      "tiles": [
+        [
+          "plaster_top_1",
+          "plaster_top_2",
+          "plaster_top_3"
+        ],
+        [
+          "plaster_middle_1",
+          "plaster_middle_2",
+          "plaster_middle_3"
+        ],
+        [
+          "framed_bottom_1",
+          "framed_bottom_2",
+          "framed_bottom_3"
+        ]
+      ],
+      "layer": "structures",
+      "visualHeightTiles": 3,
+      "source": "1000019316.webp",
+      "notes": "User-approved. Repeat plaster rows as needed; framed row at wall base. Indexed PNG, 32 colors. Wall collision footprint to be set in map; seam QA pending."
     }
   ]
 }
