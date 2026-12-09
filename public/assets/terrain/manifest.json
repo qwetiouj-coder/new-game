@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "tileSize": 16,
+  "approved": "2026-12-09",
+  "status": "visual-approved; in-game seam QA pending",
+  "source": "User-approved WebP previews, reduced by block averaging; indexed PNG exports (grass 64 colors, soil 32 colors) to reduce compression noise. No manual redraw.",
+  "textures": [
+    {
+      "id": "grass_autotile",
+      "file": "grass_autotile.png",
+      "width": 64,
+      "height": 64,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 4,
+      "rows": 4,
+      "frameCount": 16,
+      "tiles": [
+        [
+          "outer_nw",
+          "edge_n",
+          "outer_ne",
+          "inner_nw"
+        ],
+        [
+          "edge_w",
+          "center",
+          "edge_e",
+          "inner_ne"
+        ],
+        [
+          "outer_sw",
+          "edge_s",
+          "outer_se",
+          "inner_sw"
+        ],
+        [
+          "center_variant_1",
+          "center_variant_2",
+          "center_variant_3",
+          "inner_se"
+        ]
+      ],
+      "orientation": "Edge names indicate side facing soil; inner corners indicate location of soil notch. Mapping visually inspected; test in scene."
+    },
+    {
+      "id": "soil",
+      "file": "soil.png",
+      "width": 16,
+      "height": 16,
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "columns": 1,
+      "rows": 1,
+      "frameCount": 1
+    }
+  ]
+}
