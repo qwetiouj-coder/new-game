@@ -23,18 +23,18 @@
     {
       "id": "wood_floor_32",
       "file": "tavern_floor_32.png",
-      "columns": 1,
-      "rows": 1,
-      "source": "new simplified art draft, native pixel export, local color reduction, no project palette restriction",
-      "width": 32,
-      "height": 32
+      "columns": 3,
+      "rows": 3,
+      "source": "User supplied WebP, 96x96 box downsample; unrestricted colors",
+      "width": 96,
+      "height": 96
     },
     {
       "id": "wall_32",
       "file": "tavern_wall_32.png",
       "columns": 3,
       "rows": 3,
-      "source": "new simplified art draft, native pixel export, local color reduction, no project palette restriction",
+      "source": "User supplied WebP, 96x96 box downsample; unrestricted colors",
       "width": 96,
       "height": 96
     },
