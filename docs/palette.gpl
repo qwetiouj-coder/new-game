@@ -1,0 +1,52 @@
+GIMP Palette
+Name: Root & Tankard v0.2
+Columns: 8
+#
+ 33  27  47	shadows_1
+ 52  43  69	shadows_2
+ 75  66  95	shadows_3
+107  98 124	shadows_4
+ 75  46  38	wood_1
+107  63  45	wood_2
+142  87  55	wood_3
+185 120  74	wood_4
+224 174 111	wood_5
+ 63  64  75	stone_1
+ 92  95 107	stone_2
+123 126 138	stone_3
+163 166 175	stone_4
+213 213 208	stone_5
+ 36  80  61	grass_1
+ 53 109  70	grass_2
+ 78 143  78	grass_3
+120 184  87	grass_4
+183 217 106	grass_5
+ 74  48  42	soil_1
+106  67  48	soil_2
+142  92  61	soil_3
+182 123  78	soil_4
+221 161 106	soil_5
+102  43  61	red_1
+143  54  70	red_2
+186  74  82	red_3
+224 102  90	red_4
+255 170 122	red_5
+ 38  73 107	blue_1
+ 52 106 143	blue_2
+ 77 150 179	blue_3
+101 195 207	blue_4
+165 231 225	blue_5
+140  84  42	gold_1
+185 122  46	gold_2
+224 167  58	gold_3
+255 208  90	gold_4
+255 240 166	gold_5
+ 75  55 109	magic_1
+106  76 148	magic_2
+140 104 190	magic_3
+181 149 224	magic_4
+122  75  71	organic_1
+169 107  95	organic_2
+199 139 112	organic_3
+231 180 146	organic_4
+248 222 192	organic_5
