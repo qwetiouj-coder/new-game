@@ -1,13 +1,28 @@
 {
   "tileSize": 32,
-  "status": "prepared, not placed on map",
+  "status": "prepared; existing interior placed, new furniture available in editor",
   "assets": [
     {
       "id": "window",
       "file": "window.png",
       "width": 32,
       "height": 32,
-      "layer": "wall decoration"
+      "layer": "wall decoration",
+      "name": "Окно",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": null,
+      "wall": true,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorPx": [
+        16,
+        32
+      ]
     },
     {
       "id": "bed",
@@ -17,6 +32,22 @@
       "footprint": [
         1,
         2
+      ],
+      "name": "Кровать",
+      "w": 32,
+      "h": 64,
+      "collider": [
+        2,
+        4,
+        28,
+        58
+      ],
+      "wall": false,
+      "frameWidth": 32,
+      "frameHeight": 64,
+      "anchorPx": [
+        16,
+        64
       ]
     },
     {
@@ -47,13 +78,51 @@
           "x": 32,
           "y": 48
         }
+      ],
+      "name": "Стул",
+      "w": 32,
+      "h": 48,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        5,
+        7,
+        22,
+        23
+      ],
+      "wall": false,
+      "anchorPx": [
+        16,
+        48
       ]
     },
     {
       "id": "round_table",
       "file": "round_table.png",
       "width": 64,
-      "height": 64
+      "height": 64,
+      "name": "Стол",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        5,
+        3,
+        54,
+        27
+      ],
+      "wall": false,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
     },
     {
       "id": "bar_counter",
@@ -62,7 +131,23 @@
       "height": 64,
       "footprint": [
         3,
-        2
+        1
+      ],
+      "name": "Стойка",
+      "w": 96,
+      "h": 64,
+      "collider": [
+        2,
+        2,
+        92,
+        29
+      ],
+      "wall": false,
+      "frameWidth": 96,
+      "frameHeight": 64,
+      "anchorPx": [
+        48,
+        64
       ]
     },
     {
@@ -72,7 +157,23 @@
       "height": 64,
       "footprint": [
         2,
-        2
+        1
+      ],
+      "name": "Печь",
+      "w": 64,
+      "h": 64,
+      "collider": [
+        8,
+        2,
+        48,
+        30
+      ],
+      "wall": false,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
       ]
     },
     {
@@ -83,8 +184,240 @@
       "footprint": [
         1,
         1
+      ],
+      "name": "Сундук",
+      "w": 32,
+      "h": 32,
+      "collider": [
+        1,
+        5,
+        30,
+        27
+      ],
+      "wall": false,
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "anchorPx": [
+        16,
+        32
+      ]
+    },
+    {
+      "id": "tap_barrel",
+      "name": "Бочка с краном",
+      "file": "tap_barrel.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        9,
+        4,
+        46,
+        27
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
+    },
+    {
+      "id": "work_table",
+      "name": "Рабочий стол",
+      "file": "work_table.png",
+      "w": 64,
+      "h": 48,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        2,
+        5,
+        60,
+        25
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 48,
+      "frameWidth": 64,
+      "frameHeight": 48,
+      "anchorPx": [
+        32,
+        48
+      ]
+    },
+    {
+      "id": "plate_shelf",
+      "name": "Полка с тарелками",
+      "file": "plate_shelf.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        2,
+        5,
+        60,
+        26
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
+    },
+    {
+      "id": "cup_shelf",
+      "name": "Полка с кружками",
+      "file": "cup_shelf.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        2,
+        5,
+        60,
+        26
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
+    },
+    {
+      "id": "barrel",
+      "name": "Бочка",
+      "file": "barrel.png",
+      "w": 32,
+      "h": 48,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        5,
+        26,
+        26
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 32,
+      "height": 48,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "anchorPx": [
+        16,
+        48
+      ]
+    },
+    {
+      "id": "juice_press",
+      "name": "Пресс",
+      "file": "juice_press.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        7,
+        4,
+        50,
+        27
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
+    },
+    {
+      "id": "cauldron",
+      "name": "Котёл",
+      "file": "cauldron.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        8,
+        4,
+        48,
+        27
+      ],
+      "wall": false,
+      "outdoor": false,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
+      ]
+    },
+    {
+      "id": "well",
+      "name": "Колодец",
+      "file": "well.png",
+      "w": 64,
+      "h": 64,
+      "footprint": [
+        2,
+        1
+      ],
+      "collider": [
+        10,
+        4,
+        44,
+        27
+      ],
+      "wall": false,
+      "outdoor": true,
+      "width": 64,
+      "height": 64,
+      "frameWidth": 64,
+      "frameHeight": 64,
+      "anchorPx": [
+        32,
+        64
       ]
     }
   ],
-  "note": "Derived from previously generated assets. Transparent backgrounds; adaptive per-image palette, no fixed project palette. Collision shapes and placement are not yet implemented."
+  "note": "Sprite dimensions and collision footprints are independent. User supplied new art; alpha-cleaned and resized without forced project palette. Collisions remain provisional."
 }

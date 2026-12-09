@@ -1,6 +1,6 @@
 {
   "tileSize": 32,
-  "version": 1,
+  "version": 2,
   "assets": [
     {
       "id": "grass_32",
@@ -55,6 +55,46 @@
       "source": "latest draft interior textures",
       "width": 32,
       "height": 32
+    },
+    {
+      "id": "gravel_32",
+      "file": "gravel_32.png",
+      "columns": 3,
+      "rows": 3,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "soil_32",
+      "file": "soil_32.png",
+      "columns": 3,
+      "rows": 3,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "dry_plot_32",
+      "file": "dry_plot_32.png",
+      "columns": 3,
+      "rows": 3,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "wet_plot_32",
+      "file": "wet_plot_32.png",
+      "columns": 3,
+      "rows": 3,
+      "width": 96,
+      "height": 96
+    },
+    {
+      "id": "stone_floor_32",
+      "file": "stone_floor_32.png",
+      "columns": 3,
+      "rows": 3,
+      "width": 96,
+      "height": 96
     }
   ],
   "collisionShapes": {
@@ -168,5 +208,412 @@
     ],
     "description": "Collision layer is a broadphase mask. Wooden trim uses local rectangles; walls and cliff remain full tile."
   },
-  "palettePolicy": "reference only; no forced quantization"
+  "palettePolicy": "reference only; no forced quantization",
+  "objects": [
+    {
+      "id": "fence_00",
+      "name": "Начало →",
+      "file": "fence_00.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        10
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_01",
+      "name": "Горизонтальный",
+      "file": "fence_01.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        10
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_02",
+      "name": "← Конец",
+      "file": "fence_02.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        10
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_03",
+      "name": "Столб",
+      "file": "fence_03.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        11,
+        11,
+        10,
+        12
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_04",
+      "name": "Вертик. начало",
+      "file": "fence_04.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        12,
+        0,
+        8,
+        32
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_05",
+      "name": "Вертик. середина",
+      "file": "fence_05.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        12,
+        0,
+        8,
+        32
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_06",
+      "name": "Вертик. конец",
+      "file": "fence_06.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        12,
+        0,
+        8,
+        32
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_07",
+      "name": "Секция",
+      "file": "fence_07.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        10
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_08",
+      "name": "Угол ↘",
+      "file": "fence_08.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_09",
+      "name": "Угол ↙",
+      "file": "fence_09.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_10",
+      "name": "Угол ↗",
+      "file": "fence_10.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_11",
+      "name": "Угол ↖",
+      "file": "fence_11.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_12",
+      "name": "Т вверх",
+      "file": "fence_12.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_13",
+      "name": "Т вниз",
+      "file": "fence_13.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_14",
+      "name": "Т вправо (эскиз)",
+      "file": "fence_14.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "fence_15",
+      "name": "Т влево (эскиз)",
+      "file": "fence_15.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        3,
+        7,
+        26,
+        24
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "fence"
+    },
+    {
+      "id": "gate_00",
+      "name": "Калитка A закрыта",
+      "file": "gate_00.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        12
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "gate"
+    },
+    {
+      "id": "gate_01",
+      "name": "Калитка A открыта",
+      "file": "gate_01.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        1,
+        12,
+        5,
+        12
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "gate"
+    },
+    {
+      "id": "gate_02",
+      "name": "Калитка B закрыта",
+      "file": "gate_02.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        0,
+        12,
+        32,
+        12
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "gate"
+    },
+    {
+      "id": "gate_03",
+      "name": "Калитка B открыта",
+      "file": "gate_03.png",
+      "w": 32,
+      "h": 32,
+      "footprint": [
+        1,
+        1
+      ],
+      "collider": [
+        1,
+        12,
+        5,
+        12
+      ],
+      "wall": false,
+      "outdoor": true,
+      "group": "gate"
+    }
+  ],
+  "notes": [
+    "Fence and gate assets are stored as individual 32px cells; manual placement, joints require visual review.",
+    "Gate A/B are two horizontal variants, each with a closed/open sprite; no interactive gate mechanism yet.",
+    "Wet soil derived from dry plot with original grass preserved."
+  ]
 }
