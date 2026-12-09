@@ -1,0 +1,60 @@
+{
+  "tileSize": 32,
+  "status": "prepared, not placed on map",
+  "assets": [
+    {
+      "id": "window",
+      "file": "window.png",
+      "width": 32,
+      "height": 32,
+      "layer": "wall decoration"
+    },
+    {
+      "id": "bed",
+      "file": "bed.png",
+      "width": 32,
+      "height": 64,
+      "footprint": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "chair",
+      "file": "chairs.png",
+      "width": 64,
+      "height": 96,
+      "frameWidth": 32,
+      "frameHeight": 48,
+      "frames": [
+        {
+          "direction": "down",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "direction": "right",
+          "x": 32,
+          "y": 0
+        },
+        {
+          "direction": "up",
+          "x": 0,
+          "y": 48
+        },
+        {
+          "direction": "left",
+          "x": 32,
+          "y": 48
+        }
+      ]
+    },
+    {
+      "id": "round_table",
+      "file": "round_table.png",
+      "width": 64,
+      "height": 64
+    }
+  ],
+  "note": "Derived from previously generated assets. Transparent backgrounds; adaptive per-image palette, no fixed project palette. Collision shapes and placement are not yet implemented."
+}
