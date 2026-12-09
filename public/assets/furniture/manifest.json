@@ -54,6 +54,36 @@
       "file": "round_table.png",
       "width": 64,
       "height": 64
+    },
+    {
+      "id": "bar_counter",
+      "file": "bar_counter.png",
+      "width": 96,
+      "height": 64,
+      "footprint": [
+        3,
+        2
+      ]
+    },
+    {
+      "id": "oven",
+      "file": "oven.png",
+      "width": 64,
+      "height": 64,
+      "footprint": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "chest",
+      "file": "chest.png",
+      "width": 32,
+      "height": 32,
+      "footprint": [
+        1,
+        1
+      ]
     }
   ],
   "note": "Derived from previously generated assets. Transparent backgrounds; adaptive per-image palette, no fixed project palette. Collision shapes and placement are not yet implemented."
