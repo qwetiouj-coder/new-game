@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {stickVector,normalized,facing,advanceMovement,pickTarget,reachable} from '../src/systems/controls.js';
+assert.deepEqual(stickVector(2,2,30),{x:0,y:0});
+assert.equal(stickVector(100,0,30).x,1);
+assert.ok(Math.abs(Math.hypot(...Object.values(normalized(1,1)))-1)<1e-10);
+assert.equal(facing(.7,.68,'right'),'right');assert.equal(facing(0,-1,'right'),'up');
+let p={x:0,y:0,phase:0,dir:'right'};advanceMovement(p,1,0,.1,(x)=>x<5);assert.ok(p.x>0&&p.x<5);assert.ok(p.moving);
+let q={x:16,y:16,dir:'right'};let a={id:'a',kind:'plot',x:48,y:16,range:49,action:'Полить'},b={id:'b',kind:'plot',x:16,y:48,range:49,action:'Полить'};
+assert.equal(pickTarget(q,[b,a],()=>true,32).id,'a');assert.equal(pickTarget(q,[b,a],()=>true,32,'b').id,'b');assert.equal(reachable(q,a,x=>x<32,32),false);assert.equal(pickTarget(q,[a],()=>false,32),null);
+console.log('controls tests passed');
