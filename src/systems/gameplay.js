@@ -1,4 +1,4 @@
-import {DAY_MS,ACTIVE_SLOTS,ITEMS,CROPS,SEED_CROPS,RECIPES,menuSummary,setDailyMenu,calendarAt,clockLabel,daylight,tickClock,sleepSevenHours,createState,deserialize,moveSlot,splitSlot,farmAction} from './progression.js';
+import {DAY_MS,ACTIVE_SLOTS,ITEMS,CROPS,SEED_CROPS,RECIPES,SELL_PRICES,countItem,maxBuy,maxSell,buySeeds,sellCrop,canClaimSeeds,claimSeeds,menuSummary,setDailyMenu,calendarAt,clockLabel,daylight,tickClock,sleepSevenHours,createState,deserialize,moveSlot,splitSlot,farmAction} from './progression.js';
 import { pickTarget,nearestPoint,reachable } from './controls.js';
 const KEY='root-and-tankard:save:v1', seasons={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 export function createGameplay({player,free,furniture,lighting,release,map}){
@@ -8,11 +8,11 @@ export function createGameplay({player,free,furniture,lighting,release,map}){
  try{const raw=localStorage.getItem(KEY);if(raw)state=deserialize(raw);}catch(e){saving=false;loadWarning='Сохранение не загружено; исходные данные не перезаписываются.';}
  function save(){if(!saving||!restored)return false;try{state.player={x:player.x,y:player.y};localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
  function restorePosition(){if(state.player&&free(state.player.x,state.player.y))Object.assign(player,state.player);restored=true;render();if(loadWarning)$('save-note').textContent=loadWarning;}
- function blocked(){return sleeping||$('inventory-dialog').open||$('sleep-dialog').open||$('menu-dialog').open||!focused||document.hidden;}
+ function blocked(){return sleeping||$('inventory-dialog').open||$('sleep-dialog').open||$('menu-dialog').open||$('shop-dialog').open||!focused||document.hidden;}
  function setTime(){lighting.setDaylight(daylight(state));}
  function render(){const c=calendarAt(state.day),label=seasons[c.season]+' '+c.seasonDay+' · год '+c.year+' · '+clockLabel(state);if(label!==lastHUD){$('season-name').textContent=seasons[c.season];$('season-day').textContent='День '+c.seasonDay+'/28';$('clock').textContent=clockLabel(state);$('calendar').title='Год '+c.year;lastHUD=label;}$('health').value=state.hp;$('health').max=state.maxHp;$('hp-label').textContent=state.hp+'/'+state.maxHp;$('coins').textContent=String(state.coins);setTime();}
  const plotIndices=Array.from({length:map.width*map.height},(_,i)=>i).filter(i=>(map.layers.plots[i]||map.layers.ground[i]||'').startsWith('dry_plot_32:')&&!map.layers.collision[i]);
- const furnitureLabels={bed:'Спать',chest:'Сундук',well:'Набрать воду',bar_counter:'Меню'};
+ const furnitureLabels={bed:'Спать',chest:'Сундук',well:'Набрать воду',bar_counter:'Книга таверны'};
  function farmLabel(i){const c=state.crops[i],item=state.slots[state.selected];if(c?.stage===4)return 'Собрать';if(!c&&item&&Object.hasOwn(SEED_CROPS,item.id))return 'Посадить';if(c&&!c.watered&&item?.id==='wateringCan'&&state.water>0)return 'Полить';return null;}
  function farmHint(i){const c=state.crops[i],item=state.slots[state.selected];if(!c)return 'Выбери семена';if(c.watered)return 'Уже полито';if(item?.id==='wateringCan'&&!state.water)return 'Нет воды';return 'Выбери лейку';}
  function candidates(){const t=map.tileSize;const out=[];for(const i of plotIndices){const x=i%map.width*t,y=Math.floor(i/map.width)*t;out.push({id:'plot:'+i,kind:'plot',index:i,x:x+t/2,y:y+t/2,range:t*1.52,highlight:[x+2,y+2,t-4,t-4],hit:[x,y,t,t],action:farmLabel(i),hint:farmHint(i)});}
@@ -51,6 +51,31 @@ export function createGameplay({player,free,furniture,lighting,release,map}){
  }
  $('menu-close').onclick=()=>$('menu-dialog').close();
  $('menu-confirm').onclick=()=>{if(setDailyMenu(state,draft)){save();$('menu-dialog').close();}};
+ 
+ let shopMode='buy',shopQty=1;
+ function openShop(){if(!$('menu-dialog').open||$('shop-dialog').open)return;release();$('menu-dialog').close();shopMode='buy';shopQty=1;$('shop-dialog').showModal();renderShop();}
+ function renderShop(){
+  $('shop-coins').textContent=state.coins+' монет';$('shop-buy').classList.toggle('active',shopMode==='buy');$('shop-sell').classList.toggle('active',shopMode==='sell');
+  $('shop-buy').setAttribute('aria-pressed',String(shopMode==='buy'));$('shop-sell').setAttribute('aria-pressed',String(shopMode==='sell'));
+  $('shop-hint').textContent=shopMode==='buy'?'Семена поступают в рюкзак.':'Продажа из рюкзака и сундука. Продукты для утверждённого меню не продаются.';
+  for(const b of $('shop-quantities').querySelectorAll('button')){b.classList.toggle('active',Number(b.dataset.qty)===shopQty);b.setAttribute('aria-pressed',String(Number(b.dataset.qty)===shopQty));}
+  $('shop-items').replaceChildren(...Object.entries(CROPS).map(([id,c])=>{
+   const buying=shopMode==='buy',item=buying?c.seed:id,price=buying?c.seedPrice:SELL_PRICES[id],limit=buying?maxBuy(state,item):maxSell(state,item),n=Math.min(shopQty,limit);
+   const row=document.createElement('div');row.className='shop-row';const im=document.createElement('img');im.className='pixel-icon';im.src='public/assets/ui/'+ITEMS[item].icon;im.alt='';
+   const info=document.createElement('div'),name=document.createElement('strong'),meta=document.createElement('small');name.textContent=ITEMS[item].name;meta.textContent=price+' монет/шт. · в запасе '+countItem(state,item)+(buying?' · рост '+c.days+' дн.':' · свободно '+limit);info.append(name,meta);
+   const btn=document.createElement('button');btn.type='button';btn.disabled=n===0;btn.textContent=n?(buying?'Купить ':'Продать ')+n+' · '+n*price:(buying?'Недоступно':'Нет излишков');btn.onclick=()=>{const ok=buying?buySeeds(state,item,n):sellCrop(state,item,n);$('shop-status').textContent=ok?(buying?'Куплено: ':'Продано: ')+ITEMS[item].name+' ×'+n:'Операция недоступна';if(ok){save();render();renderSlots();}renderShop();};row.append(im,info,btn);return row;
+  }));
+  $('shop-aid').hidden=!canClaimSeeds(state);
+  $('shop-history').replaceChildren(...state.tradeLog.slice(-8).reverse().map(v=>{const el=document.createElement('div');el.textContent='День '+v.day+' · '+(v.kind==='buy'?'Покупка':v.kind==='sell'?'Продажа':'Помощь')+' · '+ITEMS[v.id].name+' ×'+v.qty+' · '+(v.coins>0?'+':'')+v.coins+' монет';return el;}));
+  $('shop-history-wrap').hidden=!state.tradeLog.length;
+ }
+ $('shop-open').onclick=openShop;
+ $('shop-close').onclick=()=>$('shop-dialog').close();
+ $('shop-back').onclick=()=>{$('shop-dialog').close();openMenu();};
+ $('shop-buy').onclick=()=>{shopMode='buy';$('shop-status').textContent='';renderShop();};
+ $('shop-sell').onclick=()=>{shopMode='sell';$('shop-status').textContent='';renderShop();};
+ $('shop-quantities').addEventListener('click',e=>{const b=e.target.closest('button[data-qty]');if(!b)return;shopQty=Number(b.dataset.qty);renderShop();});
+ $('shop-aid').onclick=()=>{if(claimSeeds(state)){save();renderSlots();$('shop-status').textContent='Получены 3 семени золотоморкови';renderShop();}};
  function perform(t,onlyFarm=false){if(blocked()||!t?.action)return false;if(t.kind==='plot'){if(!farmAction(state,t.index)){if(state.crops[t.index]?.stage===4)$('control-note').textContent='Рюкзак заполнен';return false;}renderSlots();save();$('control-note').textContent='';refreshTarget();return true;}if(onlyFarm)return false;clearAction();const o=t.object;if(o.assetId==='bed')sleep();else if(o.assetId==='chest')openInventory(true);else if(o.assetId==='bar_counter')openMenu();else if(o.assetId==='well'){state.water=12;renderSlots();save();}return true;}
  function interact(){if(!blocked())perform(refreshTarget());}
  function clearAction(){const h=actionHold;actionHold=null;const b=$('interact');if(h?.id!=null&&b.hasPointerCapture(h.id))b.releasePointerCapture(h.id);b.classList.remove('holding');}
