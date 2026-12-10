@@ -14,10 +14,13 @@ export const SEED_CROPS=Object.freeze(Object.fromEntries(Object.entries(CROPS).m
 export const RECIPES=Object.freeze({"goldenSoup":{"name":"Золотистый суп","icon":"golden-soup.png","station":"cauldron","minutes":5,"type":"food","needs":{"goldenCarrot":2},"price":14},"moonJuice":{"name":"Лунный сок","icon":"moon-juice.png","station":"juice_press","minutes":4,"type":"drink","needs":{"moonBerry":2},"price":16},"fireStew":{"name":"Огненное рагу","icon":"fire-stew.png","station":"cauldron","minutes":7,"type":"food","needs":{"goldenCarrot":1,"firePepper":1,"crystalTurnip":1},"price":24},"crystalSalad":{"name":"Кристальный салат","icon":"crystal-salad.png","station":"work_table","minutes":4,"type":"food","needs":{"goldenCarrot":1,"crystalTurnip":2},"price":20},"starNectar":{"name":"Звёздный нектар","icon":"star-nectar.png","station":"juice_press","minutes":6,"type":"drink","needs":{"moonBerry":1,"starfruit":2},"price":28}});
 export const STATIONS=Object.freeze({cauldron:'Котёл',work_table:'Рабочий стол',juice_press:'Пресс'});
 export const COOK_QUEUE_MAX=5;
+export const QUALITY_NAMES=['Обычное','Хорошее','Отличное','Шедевр'];
+export const QUALITY_PRICE=[1,1.15,1.3,1.5];
+export const dishItem=(id,q=0)=>q?`${id}_q${q}`:id;
 export const ITEMS=Object.freeze({
  wateringCan:{name:'Лейка',max:1,icon:'watering-can'},hoe:{name:'Мотыга',max:1,icon:'hoe'},axe:{name:'Топор',max:1,icon:'axe'},
  ...Object.fromEntries(Object.entries(CROPS).flatMap(([id,c])=>[[id,{name:c.name,max:99,icon:c.asset+'.png'}],[c.seed,{name:'Семена: '+c.name,max:99,icon:c.asset+'-seed.png'}]])),
- ...Object.fromEntries(Object.entries(RECIPES).map(([id,r])=>[id,{name:r.name,max:20,icon:r.icon,type:r.type}]))
+ ...Object.fromEntries(Object.entries(RECIPES).flatMap(([id,r])=>QUALITY_NAMES.map((name,q)=>[dishItem(id,q),{name:r.name+(q?' · '+name:''),max:20,icon:r.icon,type:r.type,recipe:id,quality:q}])))
 });
 
 
@@ -71,7 +74,7 @@ export function setDailyMenu(state,portions){const s=menuSummary(state,portions)
 
 // The order book sells seeds and purchases surplus raw ingredients.
 export const SELL_PRICES=Object.freeze({goldenCarrot:2,moonBerry:2,firePepper:3,crystalTurnip:3,starfruit:4});
-export function countItem(state,id){return [...state.slots,...state.chest].reduce((n,s)=>n+(s?.id===id?s.qty:0),0);}
+export function countItem(state,id){return [...state.slots,...state.chest].reduce((n,s)=>n+(s&&(s.id===id||(Object.hasOwn(RECIPES,id)&&ITEMS[s.id]?.recipe===id))?s.qty:0),0);}
 export function seedCapacity(state,id){const max=ITEMS[id].max;return state.slots.reduce((n,s)=>n+(s===null?max:s.id===id?max-s.qty:0),0);}
 export function maxBuy(state,id){if(!Object.hasOwn(SEED_CROPS,id))return 0;return Math.min(999,Math.floor(state.coins/CROPS[SEED_CROPS[id]].seedPrice),seedCapacity(state,id));}
 export function maxSell(state,id){if(!Object.hasOwn(SELL_PRICES,id))return 0;const p=state.menu?.day===state.day?state.menu.portions:{};const summary=menuSummary(state,p);return Math.max(0,Math.min(999,summary?.remaining[id]??0,Math.floor((Number.MAX_SAFE_INTEGER-state.coins)/SELL_PRICES[id])));}
@@ -85,10 +88,25 @@ function validTradeLog(log,day){if(!Array.isArray(log))return [];return log.filt
 // Kitchen: paid ingredients are removed once when a job is queued. Ready jobs
 // remain in the station if the backpack is full. All state is serializable.
 export const cookDuration=id=>RECIPES[id].minutes*DAY_MS/1440;
-export function preparedCount(state,id){return countItem(state,id)+Object.values(state.kitchen||{}).flat().filter(j=>j.recipe===id).length;}
-function validKitchen(raw){const result={};for(const station of Object.keys(STATIONS)){if(!Array.isArray(raw?.[station]))continue;const jobs=raw[station].filter(j=>j&&Object.hasOwn(RECIPES,j.recipe)&&RECIPES[j.recipe].station===station&&Number.isFinite(j.left)&&j.left>=0&&j.left<=cookDuration(j.recipe)).slice(0,COOK_QUEUE_MAX).map(j=>({recipe:j.recipe,left:j.left}));if(jobs.length)result[station]=jobs;}return result;}
-export function maxCook(state,id){if(!Object.hasOwn(RECIPES,id))return 0;const r=RECIPES[id],summary=menuSummary(state,state.menu?.day===state.day?state.menu.portions:{});if(!summary?.valid)return 0;let limit=COOK_QUEUE_MAX-(state.kitchen?.[r.station]?.length||0);const own=summary.rawNeeded[id]||0;for(const [k,n] of Object.entries(r.needs))limit=Math.min(limit,Math.floor(summary.stock[k]/n),Math.floor((summary.remaining[k]+n*own)/n));return Math.max(0,limit);}
+export function preparedCount(state,id){return countItem(state,id)+Object.values(state.kitchen||{}).flat().filter(j=>j.recipe===id).reduce((n,j)=>n+(j.qty||1),0);}
+function validKitchen(raw){const result={};for(const station of Object.keys(STATIONS)){if(!Array.isArray(raw?.[station]))continue;let room=COOK_QUEUE_MAX;const jobs=[];for(const j of raw[station]){if(!j||!Object.hasOwn(RECIPES,j.recipe)||RECIPES[j.recipe].station!==station||!Number.isFinite(j.left)||j.left<0)continue;if(j.batch===true){if(!Number.isSafeInteger(j.qty)||j.qty<1||j.qty>room)continue;const total=batchDuration(j.recipe,j.qty);if(j.total!==total||j.left>total)continue;const bounded=(n,max,defaultValue=0)=>Number.isFinite(n)?Math.max(0,Math.min(max,n)):defaultValue;const job={recipe:j.recipe,batch:true,qty:j.qty,total,left:j.left,control:bounded(j.control,100,50),ideal:bounded(j.ideal,total),actions:Math.floor(bounded(j.actions,3)),last:bounded(j.last,total,-1000),quality:Math.floor(bounded(j.quality,3))};if(j.last===-1000)job.last=-1000;jobs.push(job);room-=j.qty;}else if(j.left<=cookDuration(j.recipe)&&room){jobs.push({recipe:j.recipe,left:j.left});room--;}if(!room)break;}if(jobs.length)result[station]=jobs;}return result;}
+export function maxCook(state,id){if(!Object.hasOwn(RECIPES,id))return 0;const r=RECIPES[id],summary=menuSummary(state,state.menu?.day===state.day?state.menu.portions:{});if(!summary?.valid)return 0;let limit=COOK_QUEUE_MAX-(state.kitchen?.[r.station]||[]).reduce((n,j)=>n+(j.qty||1),0);const own=summary.rawNeeded[id]||0;for(const [k,n] of Object.entries(r.needs))limit=Math.min(limit,Math.floor(summary.stock[k]/n),Math.floor((summary.remaining[k]+n*own)/n));return Math.max(0,limit);}
 function takeItem(state,id,qty){for(const slots of [state.slots,state.chest])for(let i=0;i<slots.length&&qty;i++){const s=slots[i];if(s?.id!==id)continue;const n=Math.min(qty,s.qty);s.qty-=n;qty-=n;if(s.qty===0)slots[i]=null;}}
 export function startCook(state,station,id,qty=1){if(!Object.hasOwn(RECIPES,id)||RECIPES[id].station!==station||!Number.isSafeInteger(qty)||qty<1||qty>maxCook(state,id))return false;for(const [k,n] of Object.entries(RECIPES[id].needs))takeItem(state,k,n*qty);state.kitchen??={};const queue=state.kitchen[station]??=[];for(let i=0;i<qty;i++)queue.push({recipe:id,left:cookDuration(id)});return true;}
-export function collectKitchen(state,station){const queue=state.kitchen?.[station];if(!queue)return 0;let count=0;for(let i=0;i<queue.length;){const j=queue[i];if(j.left===0&&addStack(state.slots,j.recipe,1)){queue.splice(i,1);count++;}else i++;}if(!queue.length)delete state.kitchen[station];return count;}
-export function advanceKitchen(state,elapsed){if(!Number.isFinite(elapsed)||elapsed<0)return false;let changed=false;for(const station of Object.keys(state.kitchen||{})){let time=elapsed;const queue=state.kitchen[station];for(const j of queue){if(j.left<=0)continue;const spend=Math.min(j.left,time);j.left-=spend;time-=spend;if(j.left<1e-7){j.left=0;changed=true;}if(time<=0)break;}if(collectKitchen(state,station))changed=true;}return changed;}
+export function collectKitchen(state,station,legacyOnly=false){const queue=state.kitchen?.[station];if(!queue)return 0;let count=0;for(let i=0;i<queue.length;){const j=queue[i];if(j.left===0&&(!legacyOnly||!j.batch)&&addStack(state.slots,dishItem(j.recipe,j.quality||0),j.qty||1)){queue.splice(i,1);count+=j.qty||1;}else i++;}if(!queue.length)delete state.kitchen[station];return count;}
+export function advanceKitchen(state,elapsed){if(!Number.isFinite(elapsed)||elapsed<0)return false;let changed=false;for(const station of Object.keys(state.kitchen||{})){let time=elapsed;const queue=state.kitchen[station];for(const j of queue){if(j.left<=0)continue;const rate=j.batch?batchRate(station,j.control):1;const spend=Math.min(time,j.left/rate),work=Math.min(j.left,spend*rate);if(j.batch&&isIdeal(station,j.control))j.ideal=Math.min(j.total,j.ideal+work);j.left-=work;time-=spend;if(j.left<1e-7){j.left=0;if(j.batch)j.quality=batchQuality(station,j);changed=true;}if(time<=0)break;}if(collectKitchen(state,station,true))changed=true;}return changed;}
+
+// A batch is one timed operation, with optional active technique.
+// Existing per-portion jobs remain readable and finish under their old rules.
+export const batchDuration=(id,qty)=>(8+RECIPES[id].minutes*.6+qty*1.3)*1000;
+export const jobDuration=j=>j.batch?j.total:cookDuration(j.recipe);
+export const isIdeal=(station,value)=>station==='cauldron'?value>=50&&value<=70:station==='juice_press'?value>=55&&value<=80:true;
+function batchRate(station,value){if(station==='work_table')return 1;if(isIdeal(station,value))return 1;if(value<35||value>85)return .65;return .85;}
+export function batchQuality(station,j){if(!j.actions)return 0;const ratio=j.ideal/j.total;if(station==='work_table')return Math.min(3,j.actions);return ratio>=.8?Math.min(3,j.actions):ratio>=.45?Math.min(2,j.actions):Math.min(1,j.actions);}
+export function activeBatch(state,station){return (state.kitchen?.[station]||[]).find(j=>j.left>0)||null;}
+export function startBatch(state,station,id,qty=1){if(!Object.hasOwn(RECIPES,id)||RECIPES[id].station!==station||!Number.isSafeInteger(qty)||qty<1||qty>maxCook(state,id)||(state.kitchen?.[station]||[]).length)return false;for(const [k,n] of Object.entries(RECIPES[id].needs))takeItem(state,k,n*qty);state.kitchen??={};const total=batchDuration(id,qty);state.kitchen[station]=[{recipe:id,batch:true,qty,total,left:total,control:station==='juice_press'?45:50,ideal:0,actions:0,last:-1000,quality:0}];return true;}
+export function adjustBatch(state,station,delta){const j=activeBatch(state,station);if(!j?.batch||station==='work_table'||![-10,10].includes(delta))return false;j.control=Math.max(0,Math.min(100,j.control+delta));return true;}
+export function technique(state,station){const j=activeBatch(state,station);if(!j?.batch||j.actions>=3||!isIdeal(station,j.control))return false;const progress=1-j.left/j.total;const [lo,hi]=[[.08,.38],[.38,.68],[.68,.96]][j.actions]; // Missed windows never block normal cooking.
+ // Each third allows one action; a missed third may still be followed by a later action.
+ const phase=Math.min(2,Math.floor(progress*3));if(progress<.08||progress>.96||phase<=Math.floor(j.last/Math.max(1,j.total/3))&&j.last>=0)return false;
+ j.actions++;j.last=j.total-j.left;return true;}
