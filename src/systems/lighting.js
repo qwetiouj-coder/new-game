@@ -67,7 +67,7 @@ export function createLighting(map,furniture){
     return {shade,glow};
   });
   const shimmer=canvas(MW,MH),fg=shimmer.getContext('2d');for(const o of lamps){fg.save();clipRoom(fg,roomOf(o),T);radial(fg,o.xPx+o.a.w/2,o.yPx+o.a.h*.77,56,47,[255,159,62],.15);fg.restore();}
-  let mode=0,weights=[1,0,0],time=0;const mix=canvas(1,1),mg=mix.getContext('2d');
+  let target=[1,0,0],weights=[1,0,0],time=0;const mix=canvas(1,1),mg=mix.getContext('2d');
   function drawMix(g,kind,x,y,w,h,operation){
     const active=weights.filter(a=>a>.0001).length;
     g.save();g.globalCompositeOperation=operation;
@@ -76,8 +76,8 @@ export function createLighting(map,furniture){
     g.restore();
   }
   return {
-    cycle(){mode=(mode+1)%PRESETS.length;return PRESETS[mode].label;},
-    update(dt){time+=dt;const k=1-Math.exp(-dt*5);weights=weights.map((a,i)=>a+((mode===i?1:0)-a)*k);if(weights[mode]>.9999)weights=weights.map((_,i)=>Number(i===mode));},
+    setDaylight(level){const v=Math.max(0,Math.min(1,level));target=v>=.5?[2*v-1,2*(1-v),0]:[0,2*v,1-2*v];},
+    update(dt){time+=dt;const k=1-Math.exp(-dt*5);weights=weights.map((a,i)=>a+(target[i]-a)*k);if(weights.every((a,i)=>Math.abs(a-target[i])<.0001))weights=[...target];},
     shadows(g,x,y,w,h){g.drawImage(shadow,x,y,w,h,0,0,w,h);},
     playerShadow(g,x,y){radial(g,x,y-1,12,5,[27,19,18],.38);},
     apply(g,x,y,w,h){drawMix(g,'shade',x,y,w,h,'source-over');drawMix(g,'glow',x,y,w,h,'screen');g.save();g.globalCompositeOperation='screen';g.globalAlpha=(.28*weights[0]+.65*weights[1]+weights[2])*(.48+.18*Math.sin(time*5.2)+.12*Math.sin(time*8.9+.7));g.drawImage(shimmer,x,y,w,h,0,0,w,h);g.restore();}
