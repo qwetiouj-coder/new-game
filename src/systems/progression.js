@@ -2,18 +2,66 @@
 // No energy, fatigue, hunger or old farm dependencies.
 export const DAY_MS=840000, DAY_START_MS=DAY_MS/4, SLEEP_MS=DAY_MS*7/24;
 export const ACTIVE_SLOTS=6, BACKPACK_SLOTS=24, SLOT_COUNT=30, CHEST_SLOTS=24;
-export const ITEMS=Object.freeze({wateringCan:{name:'Лейка',max:1,icon:'watering-can'},hoe:{name:'Мотыга',max:1,icon:'hoe'},axe:{name:'Топор',max:1,icon:'axe'},carrotSeed:{name:'Семена золотоморкови',max:99,icon:'golden-carrot-seed.png'},goldenCarrot:{name:'Золотоморковь',max:99,icon:'golden-carrot.png'}});
+// Shared definitions: one logical crop ID, stable seed IDs for old saves.
+export const CROPS=Object.freeze({
+ goldenCarrot:{name:'Золотоморковь',seed:'carrotSeed',asset:'golden-carrot',days:1,yield:3,seedPrice:4},
+ moonBerry:{name:'Лунная ягода',seed:'moonBerrySeed',asset:'moon-berry',days:2,yield:4,seedPrice:6},
+ firePepper:{name:'Огнеперец',seed:'firePepperSeed',asset:'fire-pepper',days:2,yield:3,seedPrice:7},
+ crystalTurnip:{name:'Кристаллобрюква',seed:'crystalTurnipSeed',asset:'crystal-turnip',days:2,yield:3,seedPrice:8},
+ starfruit:{name:'Звездоплод',seed:'starfruitSeed',asset:'starfruit',days:3,yield:4,seedPrice:12}
+});
+export const SEED_CROPS=Object.freeze(Object.fromEntries(Object.entries(CROPS).map(([id,c])=>[c.seed,id])));
+export const ITEMS=Object.freeze({
+ wateringCan:{name:'Лейка',max:1,icon:'watering-can'},hoe:{name:'Мотыга',max:1,icon:'hoe'},axe:{name:'Топор',max:1,icon:'axe'},
+ ...Object.fromEntries(Object.entries(CROPS).flatMap(([id,c])=>[[id,{name:c.name,max:99,icon:c.asset+'.png'}],[c.seed,{name:'Семена: '+c.name,max:99,icon:c.asset+'-seed.png'}]]))
+});
+export const RECIPES=Object.freeze({
+ goldenSoup:{name:'Золотистый суп',needs:{goldenCarrot:2},price:14},
+ moonJuice:{name:'Лунный сок',needs:{moonBerry:2},price:16},
+ fireStew:{name:'Огненное рагу',needs:{goldenCarrot:1,firePepper:1,crystalTurnip:1},price:24},
+ crystalSalad:{name:'Кристальный салат',needs:{goldenCarrot:1,crystalTurnip:2},price:20},
+ starNectar:{name:'Звёздный нектар',needs:{moonBerry:1,starfruit:2},price:28}
+});
+
 export const sunlight={spring:[6,19],summer:[4,22],autumn:[7,18],winter:[9,16]};
 export function calendarAt(day){const n=Math.max(0,day-1);return {year:Math.floor(n/112)+1,season:['spring','summer','autumn','winter'][Math.floor(n%112/28)],seasonDay:n%28+1};}
 export function clockLabel(state){const m=Math.min(1439,Math.floor(state.dayClockMs/DAY_MS*1440+1e-8));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
 export function daylight(state){const [rise,set]=sunlight[calendarAt(state.day).season],hour=state.dayClockMs/DAY_MS*24;return Math.max(0,Math.min(1,hour-rise+.5,set-hour+.5));}
-export function tickClock(state,elapsedMs){if(!Number.isFinite(elapsedMs)||elapsedMs<0)return false;const total=state.dayClockMs+elapsedMs,days=Math.floor(total/DAY_MS);if(days&&state.crops)for(const crop of Object.values(state.crops)){if(crop.watered&&crop.stage<4){crop.stage++;crop.watered=false;}}state.day+=days;state.dayClockMs=total%DAY_MS;return days>0;}
+export function tickClock(state,elapsedMs){
+ if(!Number.isFinite(elapsedMs)||elapsedMs<0)return false;
+ const total=state.dayClockMs+elapsedMs,days=Math.floor(total/DAY_MS);
+ const wateredTime=Math.min(elapsedMs,DAY_MS-state.dayClockMs);
+ if(state.crops)for(const crop of Object.values(state.crops)){
+   if(crop.watered&&crop.stage<4){const duration=CROPS[crop.type].days*DAY_MS;crop.progress=Math.min(duration,crop.progress+wateredTime);crop.stage=Math.min(4,Math.floor(crop.progress/duration*4));}
+   if(days)crop.watered=false;
+ }
+ state.day+=days;state.dayClockMs=total%DAY_MS;
+ if(days)state.menu={day:state.day,portions:{}};
+ return days>0;
+}
 export function sleepSevenHours(state){return tickClock(state,SLEEP_MS);}
-export function createState(){const slots=Array(SLOT_COUNT).fill(null);slots[0]={id:'wateringCan',qty:1};slots[1]={id:'carrotSeed',qty:10};slots[2]={id:'hoe',qty:1};slots[3]={id:'axe',qty:1};return {version:2,day:1,dayClockMs:DAY_START_MS,hp:100,maxHp:100,coins:100,selected:0,slots,chest:Array(CHEST_SLOTS).fill(null),player:null,crops:{},water:12};}
+export function createState(){const slots=Array(SLOT_COUNT).fill(null);slots[0]={id:'wateringCan',qty:1};slots[1]={id:'carrotSeed',qty:10};slots[2]={id:'hoe',qty:1};slots[3]={id:'axe',qty:1};Object.values(CROPS).slice(1).forEach((c,i)=>{slots[ACTIVE_SLOTS+i]={id:c.seed,qty:3};});return {version:3,day:1,dayClockMs:DAY_START_MS,hp:100,maxHp:100,coins:100,selected:0,slots,chest:Array(CHEST_SLOTS).fill(null),player:null,crops:{},water:12,menu:{day:1,portions:{}}};}
 export function moveSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||(a===b&&i===j))return false;const x=a[i],y=b[j];if(y?.id===x.id){const n=Math.min(x.qty,ITEMS[x.id].max-y.qty);if(!n)return false;y.qty+=n;x.qty-=n;if(!x.qty)a[i]=null;}else{a[i]=y;b[j]=x;}return true;}
 export function splitSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||a[i].qty<2||b[j])return false;const qty=Math.floor(a[i].qty/2);b[j]={id:a[i].id,qty};a[i].qty-=qty;return true;}
 const validSlots=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>v===null||(v&&Object.hasOwn(ITEMS,v.id)&&Number.isInteger(v.qty)&&v.qty>0&&v.qty<=ITEMS[v.id].max));
-export function deserialize(raw){const s=JSON.parse(raw);if(!s||![1,2].includes(s.version)||!Number.isSafeInteger(s.day)||s.day<1||!Number.isFinite(s.dayClockMs)||s.dayClockMs<0||s.dayClockMs>=DAY_MS||s.maxHp!==100||!Number.isInteger(s.hp)||s.hp<0||s.hp>100||!Number.isSafeInteger(s.coins)||s.coins<0||!Number.isInteger(s.selected)||s.selected<0||s.selected>=ACTIVE_SLOTS||!validSlots(s.slots,SLOT_COUNT)||!validSlots(s.chest,CHEST_SLOTS)||!(s.player===null||(Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y))))throw Error('Некорректное сохранение');if(s.version===1&&!s.slots.concat(s.chest).some(v=>v?.id==='axe')){const i=s.slots.indexOf(null);if(i>=0)s.slots[i]={id:'axe',qty:1};else{const j=s.chest.indexOf(null);if(j>=0)s.chest[j]={id:'axe',qty:1};}}return {version:2,day:s.day,dayClockMs:s.dayClockMs,hp:s.hp,maxHp:100,coins:s.coins,selected:s.selected,slots:s.slots,chest:s.chest,player:s.player,crops:validCrops(s.crops),water:Number.isInteger(s.water)&&s.water>=0&&s.water<=12?s.water:12};}
+export function deserialize(raw){const s=JSON.parse(raw);if(!s||![1,2,3].includes(s.version)||!Number.isSafeInteger(s.day)||s.day<1||!Number.isFinite(s.dayClockMs)||s.dayClockMs<0||s.dayClockMs>=DAY_MS||s.maxHp!==100||!Number.isInteger(s.hp)||s.hp<0||s.hp>100||!Number.isSafeInteger(s.coins)||s.coins<0||!Number.isInteger(s.selected)||s.selected<0||s.selected>=ACTIVE_SLOTS||!validSlots(s.slots,SLOT_COUNT)||!validSlots(s.chest,CHEST_SLOTS)||!(s.player===null||(Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y))))throw Error('Некорректное сохранение');if(s.version===1&&!s.slots.concat(s.chest).some(v=>v?.id==='axe')){const i=s.slots.indexOf(null);if(i>=0)s.slots[i]={id:'axe',qty:1};else{const j=s.chest.indexOf(null);if(j>=0)s.chest[j]={id:'axe',qty:1};}}const state={version:3,day:s.day,dayClockMs:s.dayClockMs,hp:s.hp,maxHp:100,coins:s.coins,selected:s.selected,slots:s.slots,chest:s.chest,player:s.player,crops:validCrops(s.crops),water:Number.isInteger(s.water)&&s.water>=0&&s.water<=12?s.water:12,menu:{day:s.day,portions:{}}};if(s.version<3){for(const c of Object.values(CROPS).slice(1)){if(!state.slots.concat(state.chest).some(v=>v?.id===c.seed)){if(!addStack(state.slots,c.seed,3))addStack(state.chest,c.seed,3);}}}if(s.menu?.day===s.day&&s.menu.portions&&typeof s.menu.portions==='object'&&!Array.isArray(s.menu.portions))setDailyMenu(state,s.menu.portions);return state;}
 
-function validCrops(crops){const out={};if(crops&&typeof crops==='object')for(const [k,v] of Object.entries(crops)){if(/^\d+$/.test(k)&&v&&Number.isInteger(v.stage)&&v.stage>=0&&v.stage<=4&&typeof v.watered==='boolean')out[k]={stage:v.stage,watered:v.watered};}return out;}
-export function farmAction(state,index){const item=state.slots[state.selected],crop=state.crops[index];if(crop?.stage===4){let slot=state.slots.findIndex(v=>v?.id==='goldenCarrot'&&v.qty<99);if(slot<0)slot=state.slots.indexOf(null);if(slot<0)return false;if(state.slots[slot])state.slots[slot].qty++;else state.slots[slot]={id:'goldenCarrot',qty:1};delete state.crops[index];return true;}if(!crop&&item?.id==='carrotSeed'){state.crops[index]={stage:0,watered:false};if(!--item.qty)state.slots[state.selected]=null;return true;}if(crop&&!crop.watered&&item?.id==='wateringCan'&&state.water>0){crop.watered=true;state.water--;return true;}return false;}
+
+function validCrops(crops){const out={};if(crops&&typeof crops==='object')for(const [k,v] of Object.entries(crops)){
+ if(!/^\d+$/.test(k)||!v||!Number.isInteger(v.stage)||v.stage<0||v.stage>4||typeof v.watered!=='boolean')continue;
+ const type=v.type===undefined?'goldenCarrot':v.type;if(!Object.hasOwn(CROPS,type))continue;
+ const duration=CROPS[type].days*DAY_MS;const progress=Number.isFinite(v.progress)?Math.max(0,Math.min(duration,v.progress)):duration*v.stage/4;
+ out[k]={type,progress,stage:Math.min(4,Math.floor(progress/duration*4)),watered:v.watered};
+ }return out;}
+ // Atomic inventory insertion: do not partially harvest if the whole yield does not fit.
+export function addStack(slots,id,qty){if(!Object.hasOwn(ITEMS,id)||!Number.isSafeInteger(qty)||qty<1)return false;const max=ITEMS[id].max;let room=slots.reduce((n,s)=>n+(s===null?max:s.id===id?max-s.qty:0),0);if(room<qty)return false;for(const s of slots){if(s?.id===id&&qty){const n=Math.min(qty,max-s.qty);s.qty+=n;qty-=n;}}for(let i=0;i<slots.length&&qty;i++)if(slots[i]===null){const n=Math.min(max,qty);slots[i]={id,qty:n};qty-=n;}return true;}
+export function farmAction(state,index){
+ if(!Number.isSafeInteger(index)||index<0)return false;
+ const item=state.slots[state.selected],crop=state.crops[index];
+ if(crop?.stage===4){if(!addStack(state.slots,crop.type,CROPS[crop.type].yield))return false;delete state.crops[index];return true;}
+ if(!crop&&item&&Object.hasOwn(SEED_CROPS,item.id)){state.crops[index]={type:SEED_CROPS[item.id],progress:0,stage:0,watered:false};if(!--item.qty)state.slots[state.selected]=null;return true;}
+ if(crop&&!crop.watered&&item?.id==='wateringCan'&&state.water>0){crop.watered=true;state.water--;return true;}return false;
+}
+export function stockCounts(state){const stock=Object.fromEntries(Object.keys(CROPS).map(id=>[id,0]));for(const s of [...state.slots,...state.chest])if(s&&Object.hasOwn(stock,s.id))stock[s.id]+=s.qty;return stock;}
+export function menuSummary(state,portions){const stock=stockCounts(state),remaining={...stock};let revenue=0,total=0,cost=0;for(const [id,n] of Object.entries(portions||{})){if(!Object.hasOwn(RECIPES,id)||!Number.isSafeInteger(n)||n<0||n>999)return null;const r=RECIPES[id];total+=n;revenue+=n*r.price;for(const [ingredient,q] of Object.entries(r.needs)){remaining[ingredient]-=q*n;cost+=CROPS[ingredient].seedPrice/CROPS[ingredient].yield*q*n;}}return {stock,remaining,total,revenue,cost,valid:Object.values(remaining).every(n=>n>=0)};}
+export function setDailyMenu(state,portions){const s=menuSummary(state,portions);if(!s?.valid)return false;state.menu={day:state.day,portions:Object.fromEntries(Object.entries(portions).filter(([,n])=>n>0))};return true;}
