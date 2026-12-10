@@ -2,10 +2,10 @@ import {DAY_MS,ACTIVE_SLOTS,ITEMS,calendarAt,clockLabel,daylight,tickClock,sleep
 const KEY='root-and-tankard:save:v1', seasons={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 export function createGameplay({player,free,furniture,lighting,release}){
  const $=id=>document.getElementById(id);
- let state=createState(),storageOK=true,saving=true,loadWarning='',paused=false,speed=1,focused=true,saveAge=0,selection=null,split=false,chestOpen=false,sleeping=false,lastHUD='',dragged=null;
+ let state=createState(),restored=false,storageOK=true,saving=true,loadWarning='',paused=false,speed=1,focused=true,saveAge=0,selection=null,split=false,chestOpen=false,sleeping=false,lastHUD='',dragged=null;
  try{const raw=localStorage.getItem(KEY);if(raw)state=deserialize(raw);}catch(e){saving=false;loadWarning='Сохранение не загружено; исходные данные не перезаписываются.';}
- function save(){if(!saving)return false;try{state.player={x:player.x,y:player.y};localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
- function restorePosition(){if(state.player&&free(state.player.x,state.player.y))Object.assign(player,state.player);render();if(loadWarning)$('save-note').textContent=loadWarning;}
+ function save(){if(!saving||!restored)return false;try{state.player={x:player.x,y:player.y};localStorage.setItem(KEY,JSON.stringify(state));storageOK=true;return true;}catch(e){storageOK=false;return false;}}
+ function restorePosition(){if(state.player&&free(state.player.x,state.player.y))Object.assign(player,state.player);restored=true;render();if(loadWarning)$('save-note').textContent=loadWarning;}
  function blocked(){return sleeping||$('inventory-dialog').open||$('sleep-dialog').open||!focused||document.hidden;}
  function setTime(){lighting.setDaylight(daylight(state));}
  function render(){const c=calendarAt(state.day),label=seasons[c.season]+' '+c.seasonDay+' · год '+c.year+' · '+clockLabel(state);if(label!==lastHUD){$('calendar').textContent=label;lastHUD=label;}$('health').value=state.hp;$('health').max=state.maxHp;$('hp-label').textContent=state.hp+'/'+state.maxHp;$('coins').textContent=state.coins+' монет';setTime();}
@@ -20,7 +20,7 @@ export function createGameplay({player,free,furniture,lighting,release}){
  function interact(){if(blocked())return;const o=nearest();if(o?.assetId==='bed')sleep();else if(o?.assetId==='chest')openInventory(true);}
  $('interact').onclick=interact;$('open-inventory').onclick=()=>openInventory();$('close-inventory').onclick=()=>$('inventory-dialog').close();$('inventory-dialog').addEventListener('close',()=>{selection=null;split=false;chestOpen=false;dragged=null;renderSlots();});$('split-stack').onclick=()=>{split=!split;renderSlots();};$('sleep-dialog').addEventListener('cancel',e=>e.preventDefault());$('wake').onclick=()=>{if(!$('wake').disabled){sleeping=false;$('sleep-dialog').close();}};
  $('dev-toggle').onclick=()=>{$('dev-panel').hidden=!$('dev-panel').hidden;};$('pause-time').onclick=()=>{paused=!paused;$('pause-time').textContent=paused?'Продолжить':'Пауза времени';};$('speed-time').onclick=()=>{speed=speed===1?10:1;$('speed-time').textContent='Время ×'+speed;};$('skip-time').onclick=()=>{if(!blocked()){tickClock(state,DAY_MS/24);render();save();}};
- window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.target instanceof HTMLButtonElement)return;if(e.code==='KeyI'){e.preventDefault();if($('inventory-dialog').open)$('inventory-dialog').close();else openInventory();}if(e.code==='KeyE'&&!blocked()){e.preventDefault();interact();}if(!blocked()&&/^Digit[1-6]$/.test(e.code)){state.selected=Number(e.code.slice(-1))-1;renderSlots();save();}});
+ window.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.altKey||e.metaKey)return;if(e.code==='KeyI'){e.preventDefault();if($('inventory-dialog').open)$('inventory-dialog').close();else openInventory();}if(e.code==='KeyE'&&!blocked()){e.preventDefault();interact();}if(!blocked()&&/^Digit[1-6]$/.test(e.code)){state.selected=Number(e.code.slice(-1))-1;renderSlots();save();}});
  window.addEventListener('blur',()=>{focused=false;save();});window.addEventListener('focus',()=>{focused=true;});document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});window.addEventListener('pagehide',save);
  renderSlots();render();return {update,blocked,restorePosition,save};
 }
