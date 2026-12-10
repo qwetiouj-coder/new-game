@@ -11,17 +11,15 @@ export const CROPS=Object.freeze({
  starfruit:{name:'Звездоплод',seed:'starfruitSeed',asset:'starfruit',days:3,yield:4,seedPrice:12}
 });
 export const SEED_CROPS=Object.freeze(Object.fromEntries(Object.entries(CROPS).map(([id,c])=>[c.seed,id])));
+export const RECIPES=Object.freeze({"goldenSoup":{"name":"Золотистый суп","icon":"golden-soup.png","station":"cauldron","minutes":5,"type":"food","needs":{"goldenCarrot":2},"price":14},"moonJuice":{"name":"Лунный сок","icon":"moon-juice.png","station":"juice_press","minutes":4,"type":"drink","needs":{"moonBerry":2},"price":16},"fireStew":{"name":"Огненное рагу","icon":"fire-stew.png","station":"cauldron","minutes":7,"type":"food","needs":{"goldenCarrot":1,"firePepper":1,"crystalTurnip":1},"price":24},"crystalSalad":{"name":"Кристальный салат","icon":"crystal-salad.png","station":"work_table","minutes":4,"type":"food","needs":{"goldenCarrot":1,"crystalTurnip":2},"price":20},"starNectar":{"name":"Звёздный нектар","icon":"star-nectar.png","station":"juice_press","minutes":6,"type":"drink","needs":{"moonBerry":1,"starfruit":2},"price":28}});
+export const STATIONS=Object.freeze({cauldron:'Котёл',work_table:'Рабочий стол',juice_press:'Пресс'});
+export const COOK_QUEUE_MAX=5;
 export const ITEMS=Object.freeze({
  wateringCan:{name:'Лейка',max:1,icon:'watering-can'},hoe:{name:'Мотыга',max:1,icon:'hoe'},axe:{name:'Топор',max:1,icon:'axe'},
- ...Object.fromEntries(Object.entries(CROPS).flatMap(([id,c])=>[[id,{name:c.name,max:99,icon:c.asset+'.png'}],[c.seed,{name:'Семена: '+c.name,max:99,icon:c.asset+'-seed.png'}]]))
+ ...Object.fromEntries(Object.entries(CROPS).flatMap(([id,c])=>[[id,{name:c.name,max:99,icon:c.asset+'.png'}],[c.seed,{name:'Семена: '+c.name,max:99,icon:c.asset+'-seed.png'}]])),
+ ...Object.fromEntries(Object.entries(RECIPES).map(([id,r])=>[id,{name:r.name,max:20,icon:r.icon,type:r.type}]))
 });
-export const RECIPES=Object.freeze({
- goldenSoup:{name:'Золотистый суп',needs:{goldenCarrot:2},price:14},
- moonJuice:{name:'Лунный сок',needs:{moonBerry:2},price:16},
- fireStew:{name:'Огненное рагу',needs:{goldenCarrot:1,firePepper:1,crystalTurnip:1},price:24},
- crystalSalad:{name:'Кристальный салат',needs:{goldenCarrot:1,crystalTurnip:2},price:20},
- starNectar:{name:'Звёздный нектар',needs:{moonBerry:1,starfruit:2},price:28}
-});
+
 
 export const sunlight={spring:[6,19],summer:[4,22],autumn:[7,18],winter:[9,16]};
 export function calendarAt(day){const n=Math.max(0,day-1);return {year:Math.floor(n/112)+1,season:['spring','summer','autumn','winter'][Math.floor(n%112/28)],seasonDay:n%28+1};}
@@ -37,14 +35,14 @@ export function tickClock(state,elapsedMs){
  }
  state.day+=days;state.dayClockMs=total%DAY_MS;
  if(days)state.menu={day:state.day,portions:{}};
- return days>0;
+ const kitchenChanged=advanceKitchen(state,elapsedMs);return days>0||kitchenChanged;
 }
 export function sleepSevenHours(state){return tickClock(state,SLEEP_MS);}
-export function createState(){const slots=Array(SLOT_COUNT).fill(null);slots[0]={id:'wateringCan',qty:1};slots[1]={id:'carrotSeed',qty:10};slots[2]={id:'hoe',qty:1};slots[3]={id:'axe',qty:1};Object.values(CROPS).slice(1).forEach((c,i)=>{slots[ACTIVE_SLOTS+i]={id:c.seed,qty:3};});return {version:3,day:1,dayClockMs:DAY_START_MS,hp:100,maxHp:100,coins:100,selected:0,slots,chest:Array(CHEST_SLOTS).fill(null),player:null,crops:{},water:12,menu:{day:1,portions:{}},tradeLog:[],rescueDay:0};}
+export function createState(){const slots=Array(SLOT_COUNT).fill(null);slots[0]={id:'wateringCan',qty:1};slots[1]={id:'carrotSeed',qty:10};slots[2]={id:'hoe',qty:1};slots[3]={id:'axe',qty:1};Object.values(CROPS).slice(1).forEach((c,i)=>{slots[ACTIVE_SLOTS+i]={id:c.seed,qty:3};});return {version:3,day:1,dayClockMs:DAY_START_MS,hp:100,maxHp:100,coins:100,selected:0,slots,chest:Array(CHEST_SLOTS).fill(null),player:null,crops:{},water:12,menu:{day:1,portions:{}},tradeLog:[],rescueDay:0,kitchen:{}};}
 export function moveSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||(a===b&&i===j))return false;const x=a[i],y=b[j];if(y?.id===x.id){const n=Math.min(x.qty,ITEMS[x.id].max-y.qty);if(!n)return false;y.qty+=n;x.qty-=n;if(!x.qty)a[i]=null;}else{a[i]=y;b[j]=x;}return true;}
 export function splitSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||a[i].qty<2||b[j])return false;const qty=Math.floor(a[i].qty/2);b[j]={id:a[i].id,qty};a[i].qty-=qty;return true;}
 const validSlots=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(v=>v===null||(v&&Object.hasOwn(ITEMS,v.id)&&Number.isInteger(v.qty)&&v.qty>0&&v.qty<=ITEMS[v.id].max));
-export function deserialize(raw){const s=JSON.parse(raw);if(!s||![1,2,3].includes(s.version)||!Number.isSafeInteger(s.day)||s.day<1||!Number.isFinite(s.dayClockMs)||s.dayClockMs<0||s.dayClockMs>=DAY_MS||s.maxHp!==100||!Number.isInteger(s.hp)||s.hp<0||s.hp>100||!Number.isSafeInteger(s.coins)||s.coins<0||!Number.isInteger(s.selected)||s.selected<0||s.selected>=ACTIVE_SLOTS||!validSlots(s.slots,SLOT_COUNT)||!validSlots(s.chest,CHEST_SLOTS)||!(s.player===null||(Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y))))throw Error('Некорректное сохранение');if(s.version===1&&!s.slots.concat(s.chest).some(v=>v?.id==='axe')){const i=s.slots.indexOf(null);if(i>=0)s.slots[i]={id:'axe',qty:1};else{const j=s.chest.indexOf(null);if(j>=0)s.chest[j]={id:'axe',qty:1};}}const state={version:3,day:s.day,dayClockMs:s.dayClockMs,hp:s.hp,maxHp:100,coins:s.coins,selected:s.selected,slots:s.slots,chest:s.chest,player:s.player,crops:validCrops(s.crops),water:Number.isInteger(s.water)&&s.water>=0&&s.water<=12?s.water:12,menu:{day:s.day,portions:{}},tradeLog:validTradeLog(s.tradeLog,s.day),rescueDay:Number.isSafeInteger(s.rescueDay)&&s.rescueDay>=0&&s.rescueDay<=s.day?s.rescueDay:0};if(s.version<3){for(const c of Object.values(CROPS).slice(1)){if(!state.slots.concat(state.chest).some(v=>v?.id===c.seed)){if(!addStack(state.slots,c.seed,3))addStack(state.chest,c.seed,3);}}}if(s.menu?.day===s.day&&s.menu.portions&&typeof s.menu.portions==='object'&&!Array.isArray(s.menu.portions))setDailyMenu(state,s.menu.portions);return state;}
+export function deserialize(raw){const s=JSON.parse(raw);if(!s||![1,2,3].includes(s.version)||!Number.isSafeInteger(s.day)||s.day<1||!Number.isFinite(s.dayClockMs)||s.dayClockMs<0||s.dayClockMs>=DAY_MS||s.maxHp!==100||!Number.isInteger(s.hp)||s.hp<0||s.hp>100||!Number.isSafeInteger(s.coins)||s.coins<0||!Number.isInteger(s.selected)||s.selected<0||s.selected>=ACTIVE_SLOTS||!validSlots(s.slots,SLOT_COUNT)||!validSlots(s.chest,CHEST_SLOTS)||!(s.player===null||(Number.isFinite(s.player?.x)&&Number.isFinite(s.player?.y))))throw Error('Некорректное сохранение');if(s.version===1&&!s.slots.concat(s.chest).some(v=>v?.id==='axe')){const i=s.slots.indexOf(null);if(i>=0)s.slots[i]={id:'axe',qty:1};else{const j=s.chest.indexOf(null);if(j>=0)s.chest[j]={id:'axe',qty:1};}}const state={version:3,day:s.day,dayClockMs:s.dayClockMs,hp:s.hp,maxHp:100,coins:s.coins,selected:s.selected,slots:s.slots,chest:s.chest,player:s.player,crops:validCrops(s.crops),water:Number.isInteger(s.water)&&s.water>=0&&s.water<=12?s.water:12,menu:{day:s.day,portions:{}},tradeLog:validTradeLog(s.tradeLog,s.day),rescueDay:Number.isSafeInteger(s.rescueDay)&&s.rescueDay>=0&&s.rescueDay<=s.day?s.rescueDay:0,kitchen:validKitchen(s.kitchen)};if(s.version<3){for(const c of Object.values(CROPS).slice(1)){if(!state.slots.concat(state.chest).some(v=>v?.id===c.seed)){if(!addStack(state.slots,c.seed,3))addStack(state.chest,c.seed,3);}}}if(s.menu?.day===s.day&&s.menu.portions&&typeof s.menu.portions==='object'&&!Array.isArray(s.menu.portions))setDailyMenu(state,s.menu.portions);return state;}
 
 
 function validCrops(crops){const out={};if(crops&&typeof crops==='object')for(const [k,v] of Object.entries(crops)){
@@ -63,7 +61,12 @@ export function farmAction(state,index){
  if(crop&&!crop.watered&&item?.id==='wateringCan'&&state.water>0){crop.watered=true;state.water--;return true;}return false;
 }
 export function stockCounts(state){const stock=Object.fromEntries(Object.keys(CROPS).map(id=>[id,0]));for(const s of [...state.slots,...state.chest])if(s&&Object.hasOwn(stock,s.id))stock[s.id]+=s.qty;return stock;}
-export function menuSummary(state,portions){const stock=stockCounts(state),remaining={...stock};let revenue=0,total=0,cost=0;for(const [id,n] of Object.entries(portions||{})){if(!Object.hasOwn(RECIPES,id)||!Number.isSafeInteger(n)||n<0||n>999)return null;const r=RECIPES[id];total+=n;revenue+=n*r.price;for(const [ingredient,q] of Object.entries(r.needs)){remaining[ingredient]-=q*n;cost+=CROPS[ingredient].seedPrice/CROPS[ingredient].yield*q*n;}}return {stock,remaining,total,revenue,cost,valid:Object.values(remaining).every(n=>n>=0)};}
+export function menuSummary(state,portions){
+ const stock=stockCounts(state),remaining={...stock},prepared={},covered={},rawNeeded={};let revenue=0,total=0,cost=0;
+ for(const id of Object.keys(RECIPES))prepared[id]=preparedCount(state,id);
+ for(const [id,n] of Object.entries(portions||{})){if(!Object.hasOwn(RECIPES,id)||!Number.isSafeInteger(n)||n<0||n>999)return null;const r=RECIPES[id];total+=n;revenue+=n*r.price;covered[id]=Math.min(n,prepared[id]);const missing=n-covered[id];rawNeeded[id]=missing;for(const [ingredient,q] of Object.entries(r.needs)){remaining[ingredient]-=q*missing;cost+=CROPS[ingredient].seedPrice/CROPS[ingredient].yield*q*missing;}}
+ return {stock,remaining,total,revenue,cost,prepared,covered,rawNeeded,valid:Object.values(remaining).every(n=>n>=0)};
+}
 export function setDailyMenu(state,portions){const s=menuSummary(state,portions);if(!s?.valid)return false;state.menu={day:state.day,portions:Object.fromEntries(Object.entries(portions).filter(([,n])=>n>0))};return true;}
 
 // The order book sells seeds and purchases surplus raw ingredients.
@@ -78,3 +81,14 @@ export function sellCrop(state,id,qty){if(!Number.isSafeInteger(qty)||qty<1||qty
 export function canClaimSeeds(state){return state.rescueDay!==state.day&&state.coins<4&&Object.keys(state.crops).length===0&&Object.keys(CROPS).every(id=>countItem(state,id)===0&&countItem(state,CROPS[id].seed)===0)&&seedCapacity(state,'carrotSeed')>=3;}
 export function claimSeeds(state){if(!canClaimSeeds(state)||!addStack(state.slots,'carrotSeed',3))return false;state.rescueDay=state.day;logTrade(state,'aid','carrotSeed',3,0);return true;}
 function validTradeLog(log,day){if(!Array.isArray(log))return [];return log.filter(v=>v&&Number.isSafeInteger(v.day)&&v.day>=1&&v.day<=day&&Number.isSafeInteger(v.qty)&&v.qty>0&&v.qty<=999&&Number.isSafeInteger(v.coins)&&((v.kind==='buy'&&Object.hasOwn(SEED_CROPS,v.id)&&v.coins===-v.qty*CROPS[SEED_CROPS[v.id]].seedPrice)||(v.kind==='sell'&&Object.hasOwn(SELL_PRICES,v.id)&&v.coins===v.qty*SELL_PRICES[v.id])||(v.kind==='aid'&&v.id==='carrotSeed'&&v.qty===3&&v.coins===0))).slice(-50).map(({day,kind,id,qty,coins})=>({day,kind,id,qty,coins}));}
+
+// Kitchen: paid ingredients are removed once when a job is queued. Ready jobs
+// remain in the station if the backpack is full. All state is serializable.
+export const cookDuration=id=>RECIPES[id].minutes*DAY_MS/1440;
+export function preparedCount(state,id){return countItem(state,id)+Object.values(state.kitchen||{}).flat().filter(j=>j.recipe===id).length;}
+function validKitchen(raw){const result={};for(const station of Object.keys(STATIONS)){if(!Array.isArray(raw?.[station]))continue;const jobs=raw[station].filter(j=>j&&Object.hasOwn(RECIPES,j.recipe)&&RECIPES[j.recipe].station===station&&Number.isFinite(j.left)&&j.left>=0&&j.left<=cookDuration(j.recipe)).slice(0,COOK_QUEUE_MAX).map(j=>({recipe:j.recipe,left:j.left}));if(jobs.length)result[station]=jobs;}return result;}
+export function maxCook(state,id){if(!Object.hasOwn(RECIPES,id))return 0;const r=RECIPES[id],summary=menuSummary(state,state.menu?.day===state.day?state.menu.portions:{});if(!summary?.valid)return 0;let limit=COOK_QUEUE_MAX-(state.kitchen?.[r.station]?.length||0);const own=summary.rawNeeded[id]||0;for(const [k,n] of Object.entries(r.needs))limit=Math.min(limit,Math.floor(summary.stock[k]/n),Math.floor((summary.remaining[k]+n*own)/n));return Math.max(0,limit);}
+function takeItem(state,id,qty){for(const slots of [state.slots,state.chest])for(let i=0;i<slots.length&&qty;i++){const s=slots[i];if(s?.id!==id)continue;const n=Math.min(qty,s.qty);s.qty-=n;qty-=n;if(s.qty===0)slots[i]=null;}}
+export function startCook(state,station,id,qty=1){if(!Object.hasOwn(RECIPES,id)||RECIPES[id].station!==station||!Number.isSafeInteger(qty)||qty<1||qty>maxCook(state,id))return false;for(const [k,n] of Object.entries(RECIPES[id].needs))takeItem(state,k,n*qty);state.kitchen??={};const queue=state.kitchen[station]??=[];for(let i=0;i<qty;i++)queue.push({recipe:id,left:cookDuration(id)});return true;}
+export function collectKitchen(state,station){const queue=state.kitchen?.[station];if(!queue)return 0;let count=0;for(let i=0;i<queue.length;){const j=queue[i];if(j.left===0&&addStack(state.slots,j.recipe,1)){queue.splice(i,1);count++;}else i++;}if(!queue.length)delete state.kitchen[station];return count;}
+export function advanceKitchen(state,elapsed){if(!Number.isFinite(elapsed)||elapsed<0)return false;let changed=false;for(const station of Object.keys(state.kitchen||{})){let time=elapsed;const queue=state.kitchen[station];for(const j of queue){if(j.left<=0)continue;const spend=Math.min(j.left,time);j.left-=spend;time-=spend;if(j.left<1e-7){j.left=0;changed=true;}if(time<=0)break;}if(collectKitchen(state,station))changed=true;}return changed;}
