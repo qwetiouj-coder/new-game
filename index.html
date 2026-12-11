@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Root &amp; Tankard — DEV — Северный лес</title></head><body><main id="boot" style="font:16px system-ui;max-width:520px;margin:12vh auto;padding:20px"><h1>Root &amp; Tankard</h1><p id="status">Загрузка отдельной тестовой версии…</p><progress id="progress" style="width:100%"></progress><p>Настройки: все форматы, исходные размеры, чёткий режим, насыщенность 0, чистка одиночных пикселей 70%. Обрезка одиночных объектов; сетка анимаций, стадий роста и тайлсетов сохраняется.</p><p>Новые тайлсеты травы, обрыва и каменной дороги. Новые иконки пяти семян. Северный лес: огненные ели, магические берёзы, пять стадий роста, рубка и древесина. Расширенный DEV включает лес. Первый запуск требует интернета.</p></main><script id="bundle" type="application/json">null</script><script type="module" id="loader">
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Root &amp; Tankard — DEV — Северный лес · исправление запуска</title></head><body><main id="boot" style="font:16px system-ui;max-width:520px;margin:12vh auto;padding:20px"><h1>Root &amp; Tankard</h1><p id="status">Загрузка отдельной тестовой версии…</p><progress id="progress" style="width:100%"></progress><p>Настройки: все форматы, исходные размеры, чёткий режим, насыщенность 0, чистка одиночных пикселей 70%. Обрезка одиночных объектов; сетка анимаций, стадий роста и тайлсетов сохраняется.</p><p>Новые тайлсеты травы, обрыва и каменной дороги. Новые иконки пяти семян. Северный лес: огненные ели, магические берёзы, пять стадий роста, рубка и древесина. Расширенный DEV включает лес. Первый запуск требует интернета.</p></main><script id="bundle" type="application/json">null</script><script type="module" id="loader">
 const processAsset = (() => {var T=32,img=null,W=0,H=0;
 var settings={"fit": "prop", "pos": "center", "pal": "0", "shp": "detail", "sat": "0", "clean": "0.7", "dith": "0", "crop": true, "bg": false, "outl": false, "seam": false, "keep": true};var $=id=>({value:settings[id],checked:settings[id]===true});
 var PAL=[["Тени и ночь","151320 211b2f 27243a 342b45 3b3452 4b425f 4a4a68 5c5774 6b627c 77728d 9790a8 c0b9cf"],["Дерево","301d1b 4b2e26 593629 6b3f2d 7c4930 735343 8e5737 a46842 b9784a a98665 cb9056 e0ae6f f0ca8c"],["Камень","282b32 3f404b 484b53 5c5f6b 71675d 696c71 7b7e8a 90918c a3a6af c4b4a0 b9b8ae d5d5d0 e9e7db"],["Трава и листья","183b30 24503d 2b6240 526331 356d46 427d37 4e8f4e 619c38 9dad48 78b857 91bf4d b7d96a d8e99a"],["Почва","30221f 4a302a 593929 6a4330 795039 6c5743 8e5c3d a16b48 b67b4e a48d69 c88e60 dda16a e9b984"],["Ткань и крыши","421e32 662b3d 762d48 8f3646 903f2c a43b5b ba4a52 d35c76 c66b42 e0665a f28793 ffaa7a ffc3ad"],["Вода и посуда","192c4b 26496b 235b59 2b577e 346a8f 3b7fa5 399482 4d96b3 57a9c6 65c3cf 83d7e0 a5e7e1 d8f4ee"],["Огонь и золото","59371e 8c542a d54c28 a16325 b97a2e f27332 d38e2a e0a73a f5b63e ffd05a ffe07b fff0a6 fff8d6"],["Магия","302449 4b376d 573b7c 6a4c94 9d4d91 7b58a7 8c68be a47dcd dc88b9 b595e0 cbb0ed eddcf8"],["Кожа и еда","3b252b 603b36 7a4b47 8b5c49 8c704e a96b5f b77a54 c78b70 d99d72 e7b492 f0c5a3 f8dec0 fff1da"]];
@@ -179,7 +179,7 @@ try{
  texts['src/systems/forest.js']=forestSource;
  const forestModuleURL=URL.createObjectURL(new Blob([forestSource],{type:'text/javascript'}));
  const forestPatch=await import(forestModuleURL);
- URL.revokeObjectURL(forestModuleURL);
+ // Keep the already loaded forest module URL available to gameplay.
  for(const [path,url] of Object.entries(forestAssets)){
   assets[path]=url;
   if(!report.some(x=>x.path===path)){const im=await decode(url);report.push({path,w:im.naturalWidth,h:im.naturalHeight,processed:true,replacement:true,forest:true});}
@@ -191,7 +191,7 @@ try{
  const imgDesc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
  Object.defineProperty(HTMLImageElement.prototype,'src',{...imgDesc,set(v){imgDesc.set.call(this,typeof v==='string'&&normalize(v)&&assets[normalize(v)]?resolve(v):v);}});
  const oldSet=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(this instanceof HTMLImageElement&&String(k).toLowerCase()==='src'&&typeof v==='string'&&normalize(v)&&assets[normalize(v)])v=resolve(v);return oldSet.call(this,k,v);};
- const cache=new Map();
+ const cache=new Map([['src/systems/forest.js',Promise.resolve(forestModuleURL)]]);
  function moduleAt(path){if(cache.has(path))return cache.get(path);const pending=(async()=>{
  let source=texts[path];if(source===undefined)throw Error('Модуль отсутствует: '+path);
   if(path==='src/game.js'){
@@ -209,7 +209,7 @@ try{
  }
  source=forestPatch.patchForestSource(path,source);
  source=source.replaceAll('root-and-tankard:save:v1','root-and-tankard:preview-dev-all-assets:save:v1');
- const re=/(\bfrom\s*|\bimport\s*)(['"])(\.{1,2}\/[^'"]+)\2/g;
+ const re=/^([ \t]*import\s+(?:[^;\n]*?\s+from\s*)?)(['"])(\.{1,2}\/[^'"]+)\2/gm;
  const matches=[...source.matchAll(re)];let replacements=await Promise.all(matches.map(m=>moduleAt(normalize(m[3],new URL(path,ROOT)))));let result='',last=0;
  matches.forEach((m,i)=>{result+=source.slice(last,m.index)+m[1]+JSON.stringify(replacements[i]);last=m.index+m[0].length;});result+=source.slice(last);
  return URL.createObjectURL(new Blob([result],{type:'text/javascript'}));})();cache.set(path,pending);return pending;}
