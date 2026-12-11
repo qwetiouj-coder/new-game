@@ -5263,6 +5263,28 @@
           26
         ],
         "layer": "furniture"
+      },
+      {
+        "uid": "menu-board",
+        "assetId": "menu_board",
+        "x": 6,
+        "y": 15,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          48
+        ],
+        "collisionRect": [
+          4,
+          13,
+          24,
+          17
+        ],
+        "layer": "furniture"
       }
     ],
     "catalog": [
@@ -5739,6 +5761,25 @@
         ],
         "wall": false,
         "outdoor": false
+      },
+      {
+        "id": "menu_board",
+        "name": "Доска меню",
+        "file": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAwCAMAAABHcohdAAAAkFBMVEVGIBPfgj47GQ7izarkjEeoXC0zGRl8QB/OfEF+cGGIPyChj3nBr5MAAAA8MzKxWCjGZy6SRyFUKhlxNRo4Fw27YSw4KCREOTbVdzc1GA84GA43Fw51aFs5GA2Xh3PLuJlVSkSFPB05GA00IRxoW1GHeGfmiUOsm4NGIRKLQR64potLQT3YxKJdUkqhTiSllHxh9BoaAAAAMHRSTlPp/fn9/f0K/f39/f39AP39/f35/LH9/f39Mlhq/Y79/f39yv39/f391P39/f39/f1uK/0FAAACW0lEQVR42r3UaXejIBQGYLO001nKBRWIEUFTl2rU/P9/N/eCmZplznyb9yTGA4+RPXr/R6L/A7JPzPG2/IhFp2wB+cu+3ae3IN23rcwXUMh2/5ZmN0nfEBQB5IkQUMXJTeJKij7JPUh5X/WVPGw2m8OmbdvNASOxSMg0ABBYwjl+ONVxAMklAPSwAFEBRfIQuvEFfR/AcStWoQbQtcL77TH04sQh+fBRlHD78Q346f0LKMUYfa9R6h5gYX1mK5Hcg/Lnrpnqi6mtLpuuXIEs4RCzxtnJjd00um4cbVOzGHiShV4IAlozNunVO2IAcVyBVc4PACQCbUoqN3W9M+X0COrdUHdDOTg3Nl1nEEi+gOKFXlEa/A/N8Lp0NgIuCg8inB7FHqKA8ygAnBrFdDMM2BBqh9HGGq0AFvDJQajzbijdxbldVzvXDc2g1YuUnwvgQtGjxuJgNLYOo6EEX0BM4EkbEMQEsj+gmfwwlexsaw94nCGggayUxvd3O3txtrno8TL8YqryAxG95wHQOJZN49+vaWZUxa8AwnK4b0OCIA+ApoIeMlOoq2s/W7fAus5ZV1p7NuMwXiwB6POlDQTOXcPM+F0PHXXDeCBW4DFXUAgJ0bNG0nwXCBDOSbyODj+4annsARfygFu3Pfhct++Biy+AwR2J2zFsSn8/zzMQoEWP1ZQZJIbq6QJipoUf0VSI7Sl9yGkrgPdHBBJElD8eb/kXkH8FgKDAhv3wB95dshOeK6KIUpBQFc+O0IIOnjRKBYjkOUhmEAjozHsO6GRMowx7VLw+A68FVmW/ATLocVcy42NSAAAAAElFTkSuQmCC",
+        "w": 32,
+        "h": 48,
+        "footprint": [
+          1,
+          1
+        ],
+        "collider": [
+          4,
+          13,
+          24,
+          17
+        ],
+        "wall": false,
+        "outdoor": true
       }
     ]
   },

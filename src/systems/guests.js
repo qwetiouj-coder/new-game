@@ -30,7 +30,8 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
  let cooldown=spawnTime;
  const active=g=>g.phase==='entering'||g.phase==='waiting';
  const promised=id=>state.guests.filter(g=>active(g)&&g.day===state.day&&g.recipe===id).length;
- const available=id=>Math.max(0,remaining(id)-promised(id));
+ const unlimited=()=>state.dailyMenuEnabled!==undefined;
+ const available=id=>unlimited()?(state.dailyMenuEnabled[id]===true?Infinity:0):Math.max(0,remaining(id)-promised(id));
  const raw=Array.isArray(state.guests)?state.guests:state.guest?[state.guest]:[];
  state.guests=[];delete state.guest;
  for(const saved of raw){
@@ -58,7 +59,7 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
    const s=findSeat(g);if(!s){state.guests=state.guests.filter(v=>v!==g);save();continue;}
    if(active(g)){
     const count=quota[g.recipe]||0;
-    if(!tavernIsOpen(state)||g.day!==state.day||count>=remaining(g.recipe)){leave(g);continue;}
+    if(!tavernIsOpen(state)||g.day!==state.day||(!unlimited()&&count>=remaining(g.recipe))){leave(g);continue;}
     quota[g.recipe]=count+1;
    }
    g.elapsed+=dt;
@@ -79,14 +80,14 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
   cooldown-=dt;if(cooldown<=0){spawn();cooldown=spawnTime;}
  }
  function reserved(uid){return state.guests.some(g=>g.table===uid&&active(g));}
- function eligible(g){if(!tavernIsOpen(state)||!g||g.phase!=='waiting'||g.day!==state.day||remaining(g.recipe)<=0)return false;const held=state.carriedDish,placed=state.placedDishes?.[g.table];return items[held||placed]?.recipe===g.recipe;}
+ function eligible(g){if(!tavernIsOpen(state)||!g||g.phase!=='waiting'||g.day!==state.day||(!unlimited()&&remaining(g.recipe)<=0))return false;const held=state.carriedDish,placed=state.placedDishes?.[g.table];return items[held||placed]?.recipe===g.recipe;}
  function target(uid){return state.guests.filter(g=>g.table===uid&&eligible(g)).sort((a,b)=>b.elapsed-a.elapsed)[0];}
  function label(uid){return target(uid)?'Подать':null;}
  function hint(uid){const waiting=state.guests.filter(g=>g.table===uid&&g.phase==='waiting');return waiting.length?waiting.map(g=>recipes[g.recipe].name).join(' / '):null;}
  function serve(uid){
   const g=target(uid);if(!g)return false;
   const held=state.carriedDish,meal=held||state.placedDishes[uid];if(held)state.carriedDish=null;else delete state.placedDishes[uid];
-  const n=remaining(g.recipe)-1;if(n>0)state.menu.portions[g.recipe]=n;else delete state.menu.portions[g.recipe];
+  if(!unlimited()){const n=remaining(g.recipe)-1;if(n>0)state.menu.portions[g.recipe]=n;else delete state.menu.portions[g.recipe];}
   g.phase='eating';g.elapsed=0;g.meal=meal;g.paid=0;save();return true;
  }
  function view(g){
