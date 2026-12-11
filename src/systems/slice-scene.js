@@ -1,4 +1,4 @@
-import {CROPS,RECIPES,sliceQueue,sliceIntersects} from './progression.js?v=116';
+import {CROPS,RECIPES,sliceQueue,sliceIntersects} from './progression.js?v=117';
 // Dedicated transient canvas over the world, no modal DOM dialog.
 export function createSliceScene({canvas,getState,onResolve,onDone}){
  const g=canvas.getContext('2d'),imgs={};for(const [id,c] of Object.entries(CROPS)){const im=new Image();im.src='public/assets/ui/'+c.asset+'.png';imgs[id]=im;}

@@ -1,6 +1,6 @@
-import {DAY_MS,ACTIVE_SLOTS,ITEMS,CROPS,SEED_CROPS,RECIPES,STATIONS,COOK_QUEUE_MAX,QUALITY_NAMES,jobDuration,maxCook,startBatch,collectKitchen,activeBatch,adjustBatch,technique,isIdeal,SELL_PRICES,countItem,maxBuy,maxSell,buySeeds,sellCrop,canClaimSeeds,claimSeeds,menuSummary,setDailyMenu,calendarAt,clockLabel,daylight,tickClock,sleepSevenHours,createState,deserialize,moveSlot,splitSlot,farmAction,tableAction,tableRecipe,startTableSlice,resolveSlice,cauldronRecipe,cauldronActionLabel,cauldronAction,startCauldronHeat,setHeatPower,setHeatPosition,heatWidths,advanceHeat,heatPattern,HEAT_NAMES,HEAT_ROUND_MS,HEAT_STEPS,selectHandSlot,heldItem,surfaceAction,takeReadyDish,SERVING_SURFACES} from './progression.js?v=116';
-import { createSliceScene } from './slice-scene.js?v=116';
-import { pickTarget,nearestPoint,reachable } from './controls.js?v=116';
+import {DAY_MS,ACTIVE_SLOTS,ITEMS,CROPS,SEED_CROPS,RECIPES,STATIONS,COOK_QUEUE_MAX,QUALITY_NAMES,jobDuration,maxCook,startBatch,collectKitchen,activeBatch,adjustBatch,technique,isIdeal,SELL_PRICES,countItem,maxBuy,maxSell,buySeeds,sellCrop,canClaimSeeds,claimSeeds,menuSummary,setDailyMenu,calendarAt,clockLabel,daylight,tickClock,sleepSevenHours,createState,deserialize,moveSlot,splitSlot,farmAction,tableAction,tableRecipe,startTableSlice,resolveSlice,cauldronRecipe,cauldronActionLabel,cauldronAction,startCauldronHeat,setHeatPower,setHeatPosition,heatWidths,advanceHeat,heatPattern,HEAT_NAMES,HEAT_ROUND_MS,HEAT_STEPS,selectHandSlot,heldItem,surfaceAction,takeReadyDish,SERVING_SURFACES} from './progression.js?v=117';
+import { createSliceScene } from './slice-scene.js?v=117';
+import { pickTarget,nearestPoint,reachable } from './controls.js?v=117';
 const KEY='root-and-tankard:save:v1', seasons={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};
 export function createGameplay({player,free,furniture,lighting,release,map}){
  const $=id=>document.getElementById(id);
