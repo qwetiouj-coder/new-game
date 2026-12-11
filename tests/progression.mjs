@@ -5,7 +5,7 @@ let s=createState();assert.equal(clockLabel(s),'06:00');assert.equal(s.hp,100);a
 const legacy=createState();legacy.version=1;legacy.slots[3]=null;const migrated=deserialize(JSON.stringify(legacy));assert.equal(migrated.version,3);assert.equal(migrated.slots[2].id,'hoe');assert.equal(migrated.slots[3].id,'axe');assert.deepEqual(deserialize(JSON.stringify(migrated)),migrated);
 
 for(const [id,c] of Object.entries(CROPS)){
- let q=createState();q.dayClockMs=0;q.selected=1;q.slots[1]={id:c.seed,qty:1};assert.ok(farmAction(q,100));q.selected=0;
+ let q=createState();q.selected=1;q.slots[1]={id:c.seed,qty:1};assert.ok(farmAction(q,100));q.selected=0;
  assert.ok(farmAction(q,100));assert.equal(q.water,11);assert.equal(farmAction(q,100),false);
  tickClock(q,DAY_MS/4);assert.equal(q.crops[100].stage,1);
  sleepSevenHours(q);
