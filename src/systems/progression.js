@@ -123,7 +123,7 @@ export function resolveSlice(state,cut){const t=state.workTable,s=t?.slice;if(!s
 export function sliceIntersects(ax,ay,bx,by,x,y,r){const dx=bx-ax,dy=by-ay,d=dx*dx+dy*dy;if(d<1e-8)return false;const u=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/d));return Math.hypot(ax+u*dx-x,ay+u*dy-y)<=r;}
 
 // Cauldron: three ingredient positions, exact recipe, six independent heat rounds.
-export const HEAT_ROUND_MS=1500;
+export const HEAT_ROUND_MS=1000;
 export const HEAT_STEPS=6;
 export const HEAT_NAMES=['Слабый','Средний','Сильный'];
 export function emptyCauldron(){return {items:[],heat:null,result:null};}

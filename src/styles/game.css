@@ -48,10 +48,10 @@ body{height:100dvh}#view{width:100%;height:100%;min-height:0}#hud{position:absol
 #heat-panel{width:min(360px,calc(100% - 44px));padding:0;background:transparent;border:0;border-radius:0;box-shadow:none;text-align:center;color:#fff0d3}
 .heat-heading{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px}.heat-heading img{width:30px;height:30px;filter:drop-shadow(0 1px 2px #1a110b)}.heat-heading strong{font-size:23px;letter-spacing:2px;color:#ffd16a;text-shadow:0 2px 3px #20150e}
 #heat-time{display:block;width:100%;height:3px;appearance:none;border:0;background:#20150e80;margin:0 0 7px;accent-color:#e8c178}#heat-time::-webkit-progress-bar{background:#20150e80}#heat-time::-webkit-progress-value{background:#e8c178}#heat-time::-moz-progress-bar{background:#e8c178}
-#heat-track{position:relative;padding:0 0 37px;touch-action:none;cursor:ew-resize;user-select:none}
+#heat-track{position:relative;padding:0 0 49px;touch-action:none;cursor:ew-resize;user-select:none}
 #heat-segments{display:grid;grid-template-columns:30fr 40fr 30fr;gap:0;overflow:hidden;height:11px;border-radius:2px;box-shadow:0 1px 3px #170f0b70}
 #heat-segments span{height:11px;background:#a77b51;opacity:.46;transition:opacity .08s}#heat-segments span:nth-child(2){background:#e4a344}#heat-segments span:nth-child(3){background:#e05c42}#heat-segments span.goal{opacity:1;box-shadow:inset 0 0 0 1px #fff0bc}#heat-segments span.current{filter:brightness(1.05)}
-#heat-arrow{position:absolute;top:15px;left:50%;transform:translateX(-50%);font-size:20px;line-height:24px;color:#ffe1a0;text-shadow:0 1px 3px #38291d;pointer-events:none}
+#heat-arrow{position:absolute;top:13px;left:50%;transform:translateX(-50%);font-size:32px;line-height:35px;color:#ffe1a0;text-shadow:0 1px 3px #38291d;pointer-events:none}
 #heat-power{position:absolute;left:0;right:0;bottom:0;opacity:0;width:100%;height:35px;margin:0;pointer-events:none}#heat-track:focus-visible,#heat-track:has(input:focus-visible){outline:1px dotted #e8c178;outline-offset:4px}
 #heat-pips{display:flex;justify-content:center;gap:5px;margin-top:0}#heat-pips i{width:12px;height:3px;border-radius:1px;background:#4a3428bb}#heat-pips i.done{background:#e8bd68}
 #heat-scene.correct #heat-arrow{color:#c6ed9e}#heat-scene.wrong #heat-arrow,#heat-scene.wrong #heat-stars{color:#ff967b}
