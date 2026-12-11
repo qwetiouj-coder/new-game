@@ -5241,6 +5241,28 @@
           32
         ],
         "layer": "furniture"
+      },
+      {
+        "uid": "f219",
+        "assetId": "trash_bin",
+        "x": 4,
+        "y": 7,
+        "direction": null,
+        "footprint": [
+          1,
+          1
+        ],
+        "anchorPx": [
+          16,
+          48
+        ],
+        "collisionRect": [
+          3,
+          5,
+          26,
+          26
+        ],
+        "layer": "furniture"
       }
     ],
     "catalog": [
@@ -5698,6 +5720,25 @@
         "wall": false,
         "outdoor": true,
         "group": "fence"
+      },
+      {
+        "id": "trash_bin",
+        "name": "Мусорка",
+        "file": "public/assets/furniture/trash_bin.png",
+        "w": 32,
+        "h": 48,
+        "footprint": [
+          1,
+          1
+        ],
+        "collider": [
+          3,
+          5,
+          26,
+          26
+        ],
+        "wall": false,
+        "outdoor": false
       }
     ]
   },
