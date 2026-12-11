@@ -1,6 +1,7 @@
+import {tavernIsOpen} from './progression.js?v=124';
 // First visitor: route finding, orders, consumption and saved payment.
 export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}}){
- const T=map.tileSize,step=8,waitTime=60,eatTime=10,spawnTime=6,speed=56;
+ const T=map.tileSize,step=8,waitTime=120,eatTime=10,spawnTime=6,speed=56;
  const road={x:Math.round((8.5*T)/step)*step,y:Math.round((map.height-1.5)*T/step)*step};
  const chairList=furniture.filter(o=>o.assetId==='chair'&&o.rect);
  const tables=furniture.filter(o=>o.assetId==='round_table'&&o.rect);
@@ -33,6 +34,7 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
   state.guest={chair:saved.chair,table:saved.table,recipe:saved.recipe,day:saved.day,phase:saved.phase,elapsed:clamp(saved.elapsed,0,saved.phase==='waiting'?waitTime:saved.phase==='eating'?eatTime:1000),progress:clamp(saved.progress,0,seat.route.length-1),meal:saved.phase==='eating'?saved.meal:null,paid:saved.phase==='leaving'?clamp(saved.paid,0,10000):0};
  }else state.guest=null;
  function spawn(){
+  if(!tavernIsOpen(state))return false;
   const orders=Object.keys(recipes).filter(id=>remaining(id)>0);
   if(!orders.length)return false;
   const choices=seats.filter(s=>!state.placedDishes?.[s.table.uid]||orders.includes(items[state.placedDishes[s.table.uid]]?.recipe));
@@ -45,9 +47,9 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
  function update(dt){
   dt=clamp(dt,0,1);if(!dt)return;
   const g=state.guest;
-  if(!g){if(!Object.keys(recipes).some(id=>remaining(id)>0)){cooldown=spawnTime;return;}cooldown-=dt;if(cooldown<=0){spawn();cooldown=spawnTime;}return;}
+  if(!g){if(!tavernIsOpen(state)||!Object.keys(recipes).some(id=>remaining(id)>0)){cooldown=spawnTime;return;}cooldown-=dt;if(cooldown<=0){spawn();cooldown=spawnTime;}return;}
   const s=findSeat(g);if(!s){state.guest=null;save();return;}
-  if((g.phase==='entering'||g.phase==='waiting')&&(g.day!==state.day||remaining(g.recipe)<=0)){leave(g);return;}
+  if((g.phase==='entering'||g.phase==='waiting')&&(!tavernIsOpen(state)||g.day!==state.day||remaining(g.recipe)<=0)){leave(g);return;}
   g.elapsed+=dt;
   if(g.phase==='entering'){
    g.progress=Math.min(s.route.length-1,g.progress+speed*dt/step);
@@ -65,7 +67,7 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
   }
  }
  function reserved(uid){const g=state.guest;return !!g&&g.table===uid&&g.phase!=='leaving';}
- function eligible(g){if(!g||g.phase!=='waiting'||g.day!==state.day||remaining(g.recipe)<=0)return false;const held=state.carriedDish,placed=state.placedDishes?.[g.table];return held?items[held]?.recipe===g.recipe&&!placed:items[placed]?.recipe===g.recipe;}
+ function eligible(g){if(!tavernIsOpen(state)||!g||g.phase!=='waiting'||g.day!==state.day||remaining(g.recipe)<=0)return false;const held=state.carriedDish,placed=state.placedDishes?.[g.table];return held?items[held]?.recipe===g.recipe&&!placed:items[placed]?.recipe===g.recipe;}
  function label(uid){return reserved(uid)&&eligible(state.guest)?'Подать':null;}
  function hint(uid){const g=state.guest;if(!reserved(uid))return null;return null;}
  function serve(uid){
@@ -82,5 +84,6 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
   const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,dir=dx>0?'right':dx<0?'left':dy>0?'down':'up';return {...g,x,y,depth:y,dir,seated:false,animation:'walk',frame:Math.floor(g.elapsed*8)%4,raised:false};
  }
  function meals(){const g=view();return g?.phase==='eating'&&!(g.raised&&recipes[g.recipe].type==='drink')?{[g.table]:g.meal}:{};}
- return {update,reserved,label,hint,serve,view,meals,seatCount:()=>seats.length};
+ function endDay(){const g=state.guest;if(g?.phase==='eating'){const quality=items[g.meal]?.quality||0,amount=Math.round(recipes[g.recipe].price*[1,1.15,1.3,1.5][quality]);state.coins+=Math.max(0,Math.min(amount,Number.MAX_SAFE_INTEGER-state.coins));}state.guest=null;cooldown=spawnTime;}
+ return {update,reserved,label,hint,serve,view,meals,endDay,seatCount:()=>seats.length};
 }

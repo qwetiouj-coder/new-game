@@ -1,14 +1,18 @@
 // Adapted from rodnye-sotki DaySystem, CalendarSystem and time-water.
 // No energy, fatigue, hunger or old farm dependencies.
 export const DAY_MS=840000, DAY_START_MS=DAY_MS/4, SLEEP_MS=DAY_MS*7/24;
+export const BEDTIME_MS=DAY_MS*2/24;
+export function bedtimeReached(state){return state.dayClockMs>=BEDTIME_MS&&state.dayClockMs<DAY_START_MS;}
+export function timeUntilBed(state){const t=state.dayClockMs;return t>=DAY_START_MS?DAY_MS-t+BEDTIME_MS:Math.max(0,BEDTIME_MS-t);}
+export function tavernIsOpen(state){return state.dayClockMs>=DAY_MS*10/24&&state.dayClockMs<DAY_MS*22/24;}
 export const ACTIVE_SLOTS=6, BACKPACK_SLOTS=24, SLOT_COUNT=30, CHEST_SLOTS=24;
 // Shared definitions: one logical crop ID, stable seed IDs for old saves.
 export const CROPS=Object.freeze({
  goldenCarrot:{name:'Золотоморковь',seed:'carrotSeed',asset:'golden-carrot',days:1,yield:3,seedPrice:4},
- moonBerry:{name:'Лунная ягода',seed:'moonBerrySeed',asset:'moon-berry',days:2,yield:4,seedPrice:6},
- firePepper:{name:'Огнеперец',seed:'firePepperSeed',asset:'fire-pepper',days:2,yield:3,seedPrice:7},
- crystalTurnip:{name:'Кристаллобрюква',seed:'crystalTurnipSeed',asset:'crystal-turnip',days:2,yield:3,seedPrice:8},
- starfruit:{name:'Звездоплод',seed:'starfruitSeed',asset:'starfruit',days:3,yield:4,seedPrice:12}
+ moonBerry:{name:'Лунная ягода',seed:'moonBerrySeed',asset:'moon-berry',days:1,yield:4,seedPrice:6},
+ firePepper:{name:'Огнеперец',seed:'firePepperSeed',asset:'fire-pepper',days:1,yield:3,seedPrice:7},
+ crystalTurnip:{name:'Кристаллобрюква',seed:'crystalTurnipSeed',asset:'crystal-turnip',days:1,yield:3,seedPrice:8},
+ starfruit:{name:'Звездоплод',seed:'starfruitSeed',asset:'starfruit',days:1,yield:4,seedPrice:12}
 });
 export const SEED_CROPS=Object.freeze(Object.fromEntries(Object.entries(CROPS).map(([id,c])=>[c.seed,id])));
 export const RECIPES=Object.freeze({"goldenSoup":{"name":"Золотистый суп","icon":"golden-soup.png","station":"cauldron","minutes":5,"type":"food","needs":{"goldenCarrot":2},"price":14},"moonJuice":{"name":"Лунный сок","icon":"moon-juice.png","station":"juice_press","minutes":4,"type":"drink","needs":{"moonBerry":2},"price":16},"fireStew":{"name":"Огненное рагу","icon":"fire-stew.png","station":"cauldron","minutes":7,"type":"food","needs":{"goldenCarrot":1,"firePepper":1,"crystalTurnip":1},"price":24},"crystalSalad":{"name":"Кристальный салат","icon":"crystal-salad.png","station":"work_table","minutes":4,"type":"food","needs":{"goldenCarrot":1,"crystalTurnip":2},"price":20},"starNectar":{"name":"Звёздный нектар","icon":"star-nectar.png","station":"juice_press","minutes":6,"type":"drink","needs":{"moonBerry":1,"starfruit":2},"price":28},"butterBeer":{"name":"Сливочное пиво","icon":"butter-beer.png","station":"tap_barrel","minutes":0,"type":"drink","needs":{},"price":12}});
@@ -31,17 +35,25 @@ export function clockLabel(state){const m=Math.min(1439,Math.floor(state.dayCloc
 export function daylight(state){const [rise,set]=sunlight[calendarAt(state.day).season],hour=state.dayClockMs/DAY_MS*24;return Math.max(0,Math.min(1,hour-rise+.5,set-hour+.5));}
 export function tickClock(state,elapsedMs){
  if(!Number.isFinite(elapsedMs)||elapsedMs<0)return false;
- const total=state.dayClockMs+elapsedMs,days=Math.floor(total/DAY_MS);
- const wateredTime=Math.min(elapsedMs,DAY_MS-state.dayClockMs);
+ const elapsed=Math.min(elapsedMs,timeUntilBed(state));
  if(state.crops)for(const crop of Object.values(state.crops)){
-   if(crop.watered&&crop.stage<4){const duration=CROPS[crop.type].days*DAY_MS;crop.progress=Math.min(duration,crop.progress+wateredTime);crop.stage=Math.min(4,Math.floor(crop.progress/duration*4));}
-   if(days)crop.watered=false;
+  if(crop.watered&&crop.stage<4){const duration=CROPS[crop.type].days*DAY_MS;crop.progress=Math.min(duration*.75,crop.progress+elapsed);crop.stage=Math.min(3,Math.floor(crop.progress/duration*4));}
  }
- state.day+=days;state.dayClockMs=total%DAY_MS;
- if(days)state.menu={day:state.day,portions:{}};
- const kitchenChanged=advanceKitchen(state,elapsedMs);return days>0||kitchenChanged;
+ state.dayClockMs=(state.dayClockMs+elapsed)%DAY_MS;
+ if(Math.abs(state.dayClockMs-BEDTIME_MS)<.001)state.dayClockMs=BEDTIME_MS;
+ return advanceKitchen(state,elapsed);
 }
-export function sleepSevenHours(state){return tickClock(state,SLEEP_MS);}
+export function sleepToMorning(state){
+ const elapsed=DAY_MS-state.dayClockMs+DAY_START_MS;
+ const duration=state.dayClockMs<DAY_START_MS?DAY_START_MS-state.dayClockMs:elapsed;
+ if(state.crops)for(const crop of Object.values(state.crops)){
+  if(crop.watered&&crop.stage<4){crop.progress=CROPS[crop.type].days*DAY_MS;crop.stage=4;}
+  crop.watered=false;
+ }
+ state.day++;state.dayClockMs=DAY_START_MS;state.menu={day:state.day,portions:{}};
+ advanceKitchen(state,duration);return true;
+}
+export function sleepSevenHours(state){return sleepToMorning(state);}
 export function createState(){const slots=Array(SLOT_COUNT).fill(null);slots[0]={id:'wateringCan',qty:1};slots[1]={id:'carrotSeed',qty:10};slots[2]={id:'hoe',qty:1};slots[3]={id:'axe',qty:1};Object.values(CROPS).slice(1).forEach((c,i)=>{slots[ACTIVE_SLOTS+i]={id:c.seed,qty:3};});return {version:3,day:1,dayClockMs:DAY_START_MS,hp:100,maxHp:100,coins:100,selected:0,slots,chest:Array(CHEST_SLOTS).fill(null),player:null,crops:{},water:12,menu:{day:1,portions:{}},tradeLog:[],rescueDay:0,kitchen:{},workTable:emptyTable(),cauldron:emptyCauldron(),press:emptyPress(),carriedDish:null,placedDishes:{}};}
 export function moveSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||(a===b&&i===j))return false;const x=a[i],y=b[j];if(y?.id===x.id){const n=Math.min(x.qty,ITEMS[x.id].max-y.qty);if(!n)return false;y.qty+=n;x.qty-=n;if(!x.qty)a[i]=null;}else{a[i]=y;b[j]=x;}return true;}
 export function splitSlot(state,from,to){const a=from?.area==='chest'?state.chest:from?.area==='slots'?state.slots:null,b=to?.area==='chest'?state.chest:to?.area==='slots'?state.slots:null;const i=from?.index,j=to?.index;if(!a||!b||!Number.isInteger(i)||!Number.isInteger(j)||i<0||j<0||i>=a.length||j>=b.length||!a[i]||a[i].qty<2||b[j])return false;const qty=Math.floor(a[i].qty/2);b[j]={id:a[i].id,qty};a[i].qty-=qty;return true;}
