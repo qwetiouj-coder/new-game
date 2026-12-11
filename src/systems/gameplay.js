@@ -1,5 +1,5 @@
 import {DAY_MS,ACTIVE_SLOTS,ITEMS,CROPS,SEED_CROPS,RECIPES,STATIONS,COOK_QUEUE_MAX,QUALITY_NAMES,jobDuration,maxCook,startBatch,collectKitchen,activeBatch,adjustBatch,technique,isIdeal,SELL_PRICES,countItem,maxBuy,maxSell,buySeeds,sellCrop,canClaimSeeds,claimSeeds,menuSummary,setDailyMenu,calendarAt,clockLabel,daylight,tickClock,sleepSevenHours,createState,deserialize,moveSlot,splitSlot,farmAction,tableAction,tableRecipe,startTableSlice,resolveSlice,cauldronRecipe,cauldronActionLabel,cauldronAction,startCauldronHeat,setHeatPower,setHeatPosition,heatWidths,advanceHeat,heatPattern,HEAT_NAMES,HEAT_ROUND_MS,HEAT_STEPS,selectHandSlot,heldItem,surfaceAction,takeReadyDish,SERVING_SURFACES,pressRecipe,pressLabel,pressAction,startPress,advancePress,crankDelta,PRESS_LOW,PRESS_HIGH,PRESS_SECONDS,mugShelfLabel,mugShelfAction,fillMug} from './progression.js?v=120';
-import { createGuests } from './guests.js?v=122';
+import { createGuests } from './guests.js?v=123';
 import { createSliceScene } from './slice-scene.js?v=120';
 import { pickTarget,nearestPoint,reachable } from './controls.js?v=120';
 const KEY='root-and-tankard:save:v1', seasons={spring:'Весна',summer:'Лето',autumn:'Осень',winter:'Зима'};

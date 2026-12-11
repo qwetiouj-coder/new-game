@@ -67,7 +67,7 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
  function reserved(uid){const g=state.guest;return !!g&&g.table===uid&&g.phase!=='leaving';}
  function eligible(g){if(!g||g.phase!=='waiting'||g.day!==state.day||remaining(g.recipe)<=0)return false;const held=state.carriedDish,placed=state.placedDishes?.[g.table];return held?items[held]?.recipe===g.recipe&&!placed:items[placed]?.recipe===g.recipe;}
  function label(uid){return reserved(uid)&&eligible(state.guest)?'Подать':null;}
- function hint(uid){const g=state.guest;if(!reserved(uid))return null;if(g.phase==='waiting')return 'Нужно: '+recipes[g.recipe].name;if(g.phase==='eating')return 'Гость ест';return 'Гость идёт';}
+ function hint(uid){const g=state.guest;if(!reserved(uid))return null;return null;}
  function serve(uid){
   const g=state.guest;if(!reserved(uid)||!eligible(g))return false;
   const held=state.carriedDish,meal=held||state.placedDishes[uid];if(held)state.carriedDish=null;else delete state.placedDishes[uid];
@@ -77,7 +77,7 @@ export function createGuests({state,map,furniture,free,items,recipes,save=()=>{}
  function view(){
   const g=state.guest,s=findSeat(g);if(!s)return null;
   const seated=g.phase==='waiting'||g.phase==='eating';
-  if(seated){const cycle=g.elapsed%2.8,eating=g.phase==='eating'&&cycle<1.5,frame=eating?Math.min(5,Math.floor(cycle*4)):Math.floor(g.elapsed*2)%4;return {...g,x:s.chair.xPx+T/2,y:s.chair.depth-2,depth:s.chair.depth+.1,dir:s.chair.direction,seated:true,animation:eating?'eat':'sit',frame,patience:Math.max(0,1-g.elapsed/waitTime),raised:eating&&frame>=1&&frame<=4};}
+  if(seated){const cycle=g.elapsed%2.8,eating=g.phase==='eating'&&cycle<1.5,frame=eating?Math.min(5,Math.floor(cycle*4)):Math.floor(g.elapsed*2)%4;return {...g,x:s.chair.xPx+T/2+(s.chair.direction==='right'?2:-2),y:s.chair.depth-9,depth:s.chair.depth+.1,dir:s.chair.direction,seated:true,animation:eating?'eat':'sit',frame,patience:Math.max(0,1-g.elapsed/waitTime),raised:eating&&frame>=1&&frame<=4};}
   const i=Math.min(s.route.length-2,Math.floor(g.progress)),f=g.progress-i,a=s.route[i],b=s.route[i+1],sign=g.phase==='leaving'?-1:1,dx=(b.x-a.x)*sign,dy=(b.y-a.y)*sign;
   const x=a.x+(b.x-a.x)*f,y=a.y+(b.y-a.y)*f,dir=dx>0?'right':dx<0?'left':dy>0?'down':'up';return {...g,x,y,depth:y,dir,seated:false,animation:'walk',frame:Math.floor(g.elapsed*8)%4,raised:false};
  }
