@@ -5245,8 +5245,8 @@
       {
         "uid": "f219",
         "assetId": "trash_bin",
-        "x": 4,
-        "y": 7,
+        "x": 3,
+        "y": 6,
         "direction": null,
         "footprint": [
           1,
