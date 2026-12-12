@@ -275,6 +275,31 @@ try{
  return map;
 }
  texts['public/maps/tavern.json']=JSON.stringify(addCoop(JSON.parse(texts['public/maps/tavern.json'])));
+
+ // Item sprites share a centered 16px maximum silhouette on their existing 32px canvas.
+ // Only inventory items: HUD symbols, furniture, crops in the ground and animations are unchanged.
+ const compactItemPaths=["public/assets/ui/axe.webp","public/assets/ui/butter-beer.png","public/assets/ui/crystal-salad.png","public/assets/ui/crystal-turnip-seed.png","public/assets/ui/crystal-turnip.png","public/assets/ui/empty-mug.png","public/assets/ui/fire-pepper-seed.png","public/assets/ui/fire-pepper.png","public/assets/ui/fire-stew.png","public/assets/ui/golden-carrot-seed.png","public/assets/ui/golden-carrot.png","public/assets/ui/golden-soup.png","public/assets/ui/hoe.webp","public/assets/ui/moon-berry-seed.png","public/assets/ui/moon-berry.png","public/assets/ui/moon-juice.png","public/assets/ui/star-nectar.png","public/assets/ui/starfruit-seed.png","public/assets/ui/starfruit.png","public/assets/ui/watering-can.webp","public/assets/ui/forest-wood.png","public/assets/ui/moon-egg.png"];
+ function compactItemSprite(im){
+  const sw=im.naturalWidth,sh=im.naturalHeight,src=document.createElement('canvas');src.width=sw;src.height=sh;
+  const g=src.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  const rgba=g.getImageData(0,0,sw,sh).data;let l=sw,t=sh,r=-1,b=-1;
+  for(let y=0;y<sh;y++)for(let x=0;x<sw;x++)if(rgba[(y*sw+x)*4+3]>=32){l=Math.min(l,x);r=Math.max(r,x);t=Math.min(t,y);b=Math.max(b,y);}
+  if(r<l||b<t)throw Error('Empty item sprite');
+  const w=r-l+1,h=b-t+1,k=Math.min(1,16/Math.max(w,h)),dw=Math.max(1,Math.round(w*k)),dh=Math.max(1,Math.round(h*k));
+  const c=document.createElement('canvas');c.width=32;c.height=32;const out=c.getContext('2d');out.imageSmoothingEnabled=false;
+  out.drawImage(src,l,t,w,h,Math.floor((32-dw)/2),Math.floor((32-dh)/2),dw,dh);
+  return {data:c.toDataURL('image/png'),w:dw,h:dh};
+ }
+ for(const path of compactItemPaths){
+  if(!assets[path])throw Error('Missing item sprite: '+path);
+  // Keep the original ingredient for the dedicated slicing minigame, including offline copies.
+  if(/\/(golden-carrot|moon-berry|fire-pepper|crystal-turnip|starfruit)\.png$/.test(path)){
+   const original=path.replace('/ui/','/ui/slice-original/');
+   assets[original]??=assets[path];
+  }
+  const compact=compactItemSprite(await decode(assets[path]));assets[path]=compact.data;
+  const entry=report.find(o=>o.path===path);if(entry){entry.visibleWidth=compact.w;entry.visibleHeight=compact.h;}else report.push({path,w:32,h:32,visibleWidth:compact.w,visibleHeight:compact.h,processed:true});
+ }
  const resolve=p=>{if(typeof p!=='string')return p;const k=normalize(p);return (k&&assets[k])||new URL(p,ROOT).href;};
  globalThis.__rtPreviewAsset=resolve;
  globalThis.__rtPreviewMap=()=>JSON.parse(texts['public/maps/tavern.json']);
@@ -485,6 +510,12 @@ export function sleepSevenHours(state){return sleepToMorning(state);}
   return source;
  }
  source=patchCoop(path,source);
+ if(path==='src/systems/slice-scene.js'){
+  const anchor="im.src='public/assets/ui/'+c.asset+'.png'";
+  if(!source.includes(anchor))throw Error('Slice ingredient anchor missing');
+  source=source.replace(anchor,"im.src='public/assets/ui/slice-original/'+c.asset+'.png'");
+ }
+
  if(path==='src/game.js'){
   const anchor='paintMap();paintWallDecor();';
   if(!source.includes(anchor))throw Error('Straw render anchor missing');
